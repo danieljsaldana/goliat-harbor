@@ -224,7 +224,7 @@ h1 em { font-style: normal; color: var(--blue) }
   background: radial-gradient(#4c89d850 1px, transparent 1.15px) 0 0 / 13px 13px;
   mask-image: radial-gradient(ellipse 75% 38% at 15% 11%, #000, transparent);
 }
-.module::after, .related a::after {
+.module::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1;
   pointer-events: none; opacity: 0; transition: opacity .22s ease;
   background: radial-gradient(ellipse at 12% 0%, #b4d7ff70, transparent 68%),
@@ -233,7 +233,7 @@ h1 em { font-style: normal; color: var(--blue) }
 .module .out, .code-action { position: absolute; top: 24px; right: 24px }
 .module .out { width: 21px; height: 21px; color: #b6dafe }
 .code-action { display: inline-flex; gap: 7px; align-items: center; padding: 5px 10px; font-size: .79rem; font-weight: 600; color: #27578f; border-radius: 8px; border: 1px solid #d9e6f4; background: #ffffffc9 }
-.code-action, .module h3, .module code, .related svg:last-child { transition: color .18s, border-color .18s, background-color .18s }
+.code-action, .module h3, .module code { transition: color .18s, border-color .18s, background-color .18s }
 .module h3 { margin-top: 15px; font-size: 1.3rem; letter-spacing: -.035em }
 .module p, .timeline p { font-size: .96rem; line-height: 1.6; margin-top: 10px }
 .module p { margin-bottom: 22px }
@@ -245,19 +245,19 @@ h1 em { font-style: normal; color: var(--blue) }
 .manual p { color: #daedff }
 .manual .link { color: #a4d5ff; padding-bottom: 4px }
 .timeline svg { width: 43px; height: 43px; padding: 10px; border-radius: 11px }
-:is(.module, .related a):focus-visible {
+.module:focus-visible {
   border-color: var(--tone);
   box-shadow: inset 0 0 0 1px var(--tone);
 }
 @media (hover: hover) {
-  :is(.module, .related a):hover {
+  .module:hover {
     border-color: var(--tone);
     box-shadow: inset 0 0 0 1px var(--tone), 0 0 0 4px #0963e60b;
   }
-  :is(.module, .related a):hover::after { opacity: 1 }
+  .module:hover::after { opacity: 1 }
   .module:hover .code-action { color: white; background: var(--tone); border-color: var(--tone) }
   .module:hover code { color: #114797; background: #dcecff }
-  .module:not(.manual):hover h3, .related a:hover svg:last-child { color: var(--tone) }
+  .module:not(.manual):hover h3 { color: var(--tone) }
   .manual:hover :is(.link, .out) { color: white }
 }
 
@@ -351,14 +351,22 @@ tfoot { background: #e6f7f3; color: #00645b; font-weight: 700 }
 .timeline svg { color: #a1deff; background: #143859; border: 1px solid #34658c }
 .timeline h3 { margin-top: 12px; font-size: 1.15rem }
 .timeline p { color: #c2d5ea }
-.related { margin-top: 30px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px }
+.related { margin-top: 30px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px }
 .more h2, .closing h2 { font-size: clamp(1.9rem, 2.6vw, 2.5rem) }
-.related a { display: flex; align-items: center; gap: 18px; padding: 24px }
+.related a {
+  display: flex; align-items: center; gap: 14px; padding: 24px 20px;
+  transition: color .16s, border-color .16s;
+}
 .related svg:first-child { width: 44px; height: 44px }
-.related a:first-child { --tone: #b34e16; --mist-color: #fff1e2; background: linear-gradient(110deg, #fff9f3, #fff) }
-.related a:first-child::after { background: linear-gradient(135deg, var(--mist-color), transparent) }
-.related a:last-child { background: linear-gradient(110deg, #f1f8ff, #fff) }
-.related svg:last-child { color: #6a89ab; margin-left: auto }
+.related .forge { --tone: #a54513; background: linear-gradient(110deg, #fff9f3, #fff) }
+.related .nexus { background: linear-gradient(110deg, #f1f8ff, #fff) }
+.related .inventory { --tone: #006e78; background: linear-gradient(110deg, #effcf9, #fff) }
+.related svg:last-child { color: #6a89ab; margin-left: auto; transition: color .16s }
+.related a:focus-visible { border-color: var(--tone); color: var(--tone) }
+@media (hover: hover) {
+  .related a:hover { border-color: var(--tone); color: var(--tone) }
+  .related a:hover svg:last-child { color: var(--tone) }
+}
 .related strong { font-size: 1.17rem; letter-spacing: -.035em }
 .related small { display: block; color: var(--body); font-size: .93rem }
 .closing { align-items: center; padding-block: 65px }
@@ -377,6 +385,13 @@ footer .brand { font-size: 1.13rem; gap: 8px }
   .canvas { padding-block: 6px }
   #nodes { row-gap: 78px }
   .detail { padding-block: 15px 19px }
+}
+@media (min-width: 760px) and (max-width: 1199px) {
+  .related a { display: grid; grid-template-columns: 1fr auto; align-content: start }
+  .related a span { grid-area: 2 / 1 / 3 / -1 }
+}
+@media (max-width: 759px) {
+  .related { grid-template-columns: minmax(0, 1fr) }
 }
 @media (max-width: 1180px) {
   .wrap { width: 92% }
@@ -413,7 +428,9 @@ footer .brand { font-size: 1.13rem; gap: 8px }
   .modules, .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .timeline li:nth-child(2)::after { display: none }
   .module { padding: 26px }
-  .related a { padding: 18px; gap: 12px }
+  .related { gap: 12px }
+  .related a { padding: 18px 15px; gap: 12px }
+  .related strong { font-size: 1.08rem }
   .related small { font-size: .86rem }
   .closing .buttons { margin-top: 10px }
   footer .wrap { flex-direction: column; align-items: start }
@@ -522,6 +539,10 @@ footer .brand { font-size: 1.13rem; gap: 8px }
 }
 @media (max-width: 374px) {
   .wrap, .hero .pair { width: calc(100% - 26px) }
+  .related a { padding-inline: 13px; gap: 10px }
+  .related svg:first-child { width: 36px; height: 36px }
+  .related strong { font-size: 1rem }
+  .related small { font-size: .83rem }
   .board h2 { font-size: .88rem }
   .board h2 svg, .filename > svg { display: none }
   .repo { padding-inline: 6px }

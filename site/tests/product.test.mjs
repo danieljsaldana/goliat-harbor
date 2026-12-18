@@ -34,6 +34,23 @@ test('standalone page resolves its own icons, anchors, fonts, scripts and images
   assert.doesNotMatch(html, /<script[^>]+src="https?:/);
 });
 
+test('the Goliat project cards link to each product site and have bilingual descriptions', () => {
+  const section = html.split('<div class="related">')[1].split('</section>')[0];
+  const cards = [...section.matchAll(/<a [^>]*href="([^"]+)">([\s\S]*?)<\/a>/g)];
+  const projects = [
+    ['goliat-forge', 'Goliat Forge'],
+    ['goliat-nexus', 'Goliat Nexus'],
+    ['goliat-cloud-inventory', 'Goliat Cloud Inventory']
+  ];
+  for (const [slug, name] of projects) {
+    const matches = cards.filter(([, href]) => href === 'https://danieljsaldana.github.io/' + slug + '/');
+    assert.equal(matches.length, 1, slug);
+    const content = matches[0][2];
+    assert.ok(content.includes('<strong>' + name + '</strong>'));
+    assert.match(content, /<small data-en="[^"]+">[^<]+<\/small>/);
+  }
+});
+
 test('the platform overview uses the project networks and sizing defaults', () => {
   const defaults = readFileSync(new URL('stacks/environment/variables.tf', root), 'utf8');
   assert.match(html, /data-map="platform"/);
