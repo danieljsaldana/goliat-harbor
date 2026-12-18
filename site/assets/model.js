@@ -3,6 +3,139 @@
   const component = (icon, title, kind, description, contract, source = 'modules/workload') =>
     ({ icon, title, kind, description, contract, source });
 
+  // Verbatim Terraform excerpts for offline inspection. Tests check these against the source files.
+  const excerpts = {
+    registry: {
+      path: 'modules/registry/main.tf',
+      code: [
+        'resource "digitalocean_container_registries" "this" {',
+        '  name                   = var.name',
+        '  region                 = var.region',
+        '  subscription_tier_slug = var.tier',
+        '',
+        '  lifecycle {',
+        '    prevent_destroy = true',
+        '  }',
+        '}'
+      ].join('\n')
+    },
+    network: {
+      path: 'modules/network/main.tf',
+      code: [
+        'resource "digitalocean_vpc" "this" {',
+        '  name     = var.name',
+        '  region   = var.region',
+        '  ip_range = var.cidr',
+        '}'
+      ].join('\n')
+    },
+    storage: {
+      path: 'modules/storage/main.tf',
+      code: [
+        'resource "digitalocean_database_cluster" "this" {',
+        '  for_each = {',
+        '    pg     = { version = "18", size = var.postgres_size, nodes = var.postgres_nodes }',
+        '    valkey = { version = "8", size = var.valkey_size, nodes = var.valkey_nodes }',
+        '  }',
+        '',
+        '  name                 = "${var.name}-${each.key == "pg" ? "pg" : "kv"}"',
+        '  engine               = each.key',
+        '  version              = each.value.version',
+        '  region               = var.region',
+        '  size                 = each.value.size',
+        '  node_count           = each.value.nodes',
+        '  private_network_uuid = var.vpc_id',
+        '  project_id           = var.project_id',
+        '',
+        '  lifecycle {',
+        '    prevent_destroy = true',
+        '  }',
+        '}'
+      ].join('\n')
+    },
+    workload: {
+      path: 'modules/workload/main.tf',
+      code: [
+        'image {',
+        '  registry_type = "DOCR"',
+        '  registry      = var.registry_name',
+        '  repository    = var.image_name',
+        '  tag           = var.image_tag',
+        '  deploy_on_push {',
+        '    enabled = false',
+        '  }',
+        '}'
+      ].join('\n')
+    },
+    monitoring: {
+      path: 'modules/monitoring/main.tf',
+      code: [
+        'resource "digitalocean_uptime_check" "readiness" {',
+        '  count   = var.enabled ? 1 : 0',
+        '  name    = "${var.name}-ready"',
+        '  type    = "https"',
+        '  target  = "${trimsuffix(var.app_url, "/")}${var.monitoring_path}"',
+        '  enabled = true',
+        '  regions = ["eu_west", "us_east"]',
+        '}'
+      ].join('\n')
+    },
+    dev: {
+      path: 'environments/dev.tfvars',
+      code: [
+        'environment = {',
+        '  name   = "dev"',
+        '  cidr   = "10.42.0.0/20"',
+        '  branch = "main"',
+        '}'
+      ].join('\n')
+    },
+    prod: {
+      path: 'environments/prod.tfvars',
+      code: [
+        'environment = {',
+        '  name           = "prod"',
+        '  cidr           = "10.43.0.0/20"',
+        '  branch         = "main"',
+        '  api_size       = "apps-s-1vcpu-1gb"',
+        '  api_instances  = 2',
+        '  postgres_size  = "db-s-2vcpu-4gb"',
+        '  postgres_nodes = 2',
+        '}'
+      ].join('\n')
+    }
+  };
+
+  const environments = {
+    shared: {
+      kind: ['Registro compartido', 'Shared registry'],
+      title: ['Una imagen, dos entornos.', 'One image, two environments.'],
+      description: [
+        'La API, el worker y los trabajos usan la misma imagen. Cada entorno elige qué versión ejecutar.',
+        'The API, worker and jobs use the same image. Each environment chooses which version to run.'
+      ],
+      source: 'tree/main/modules/registry'
+    },
+    dev: {
+      kind: ['Desarrollo · Dev', 'Development · Dev'],
+      title: ['Prueba con una instancia de API.', 'Test with one API instance.'],
+      description: [
+        'Dev parte de una API de 0,5 GB, un nodo PostgreSQL de 1 GB y otro de Valkey de 1 GB. El estado de Terraform es independiente.',
+        'Dev starts with a 0.5 GB API instance, one 1 GB PostgreSQL node and one 1 GB Valkey node. Terraform state is separate.'
+      ],
+      source: 'blob/main/environments/dev.tfvars'
+    },
+    prod: {
+      kind: ['Producción · Prod', 'Production · Prod'],
+      title: ['Dos réplicas de API en producción.', 'Two API replicas in production.'],
+      description: [
+        'Prod usa dos instancias de API de 1 GB, dos nodos PostgreSQL de 4 GB y un nodo de Valkey de 1 GB. Ajusta la capacidad a tu carga.',
+        'Prod uses two 1 GB API instances, two 4 GB PostgreSQL nodes and one 1 GB Valkey node. Adjust capacity to your workload.'
+      ],
+      source: 'blob/main/environments/prod.tfvars'
+    }
+  };
+
   const app = {
     start: 1,
     links: [[0, 1], [1, 3], [1, 4], [1, 5], [2, 4], [2, 5]],
@@ -67,11 +200,16 @@
 
   // Match the root variable contract and reject interpolation or path syntax.
   const regions = ['fra1', 'ams3', 'nyc1', 'sfo3', 'sgp1'];
+  function invalidField(name, region, repository) {
+    if (!/^[a-z][a-z0-9-]{1,18}[a-z0-9]$/.test(name)) return 'project';
+    if (!regions.includes(region)) return 'region';
+    if (!/^[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+$/.test(repository) ||
+        /\/(?:\.|\.\.)$/.test(repository)) return 'repository';
+    return null;
+  }
+
   function tfvars(name, region, repository) {
-    if (!/^[a-z][a-z0-9-]{1,18}[a-z0-9]$/.test(name) ||
-        !regions.includes(region) ||
-        !/^[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+$/.test(repository) ||
-        /\/(?:\.|\.\.)$/.test(repository)) return null;
+    if (invalidField(name, region, repository)) return null;
     return [
       'common = {',
       '  name          = "' + name + '"',
@@ -155,5 +293,5 @@
 
   const rows = [['A1', 36, 8200], ['A2', 27, 6400], ['B1', 32, 5900], ['B2', 19, 4300]];
   const csv = ['month,berth,calls,tonnes', ...rows.map(row => '2026-06,' + row.join(',')), ''].join('\r\n');
-  globalThis.harbor = { maps: { app, release }, setup, tfvars, regions, stages, rows, csv };
+  globalThis.harbor = { excerpts, environments, maps: { app, release }, setup, tfvars, invalidField, regions, stages, rows, csv };
 })();

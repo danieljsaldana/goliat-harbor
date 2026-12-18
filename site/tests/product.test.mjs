@@ -7,7 +7,7 @@ import '../assets/model.js';
 
 const root = new URL('../../', import.meta.url);
 const file = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
-const { maps, setup, stages, rows, csv, tfvars, regions } = globalThis.harbor;
+const { environments, excerpts, invalidField, maps, setup, stages, rows, csv, tfvars, regions } = globalThis.harbor;
 const html = file('index.html');
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id);
 
@@ -32,6 +32,50 @@ test('standalone page resolves its own icons, anchors, fonts, scripts and images
   assert.match(html, /data-language="es"/);
   assert.match(html, /data-language="en"/);
   assert.doesNotMatch(html, /<script[^>]+src="https?:/);
+});
+
+test('the platform overview uses the project networks and sizing defaults', () => {
+  const defaults = readFileSync(new URL('stacks/environment/variables.tf', root), 'utf8');
+  assert.match(html, /data-map="platform"/);
+  for (const [key, env] of Object.entries(environments)) {
+    translations(env.title);
+    translations(env.kind);
+    translations(env.description);
+    const lane = html.split('data-env="' + key + '"')[1]?.split('</button>')[0];
+    assert.ok(lane);
+    const path = env.source.replace(/^(tree|blob)\/main\//, '');
+    assert.ok(statSync(new URL(path, root)));
+    if (key === 'shared') continue;
+    const vars = readFileSync(new URL(path, root), 'utf8');
+    const size = field => vars.match(new RegExp(field + '\\s*=\\s*(\\d+)'))?.[1] ??
+      defaults.match(new RegExp(field + '\\s*=\\s*optional\\(number, (\\d+)\\)'))[1];
+    assert.ok(lane.includes(vars.match(/cidr\s*=\s*"([^"]+)"/)[1]));
+    assert.ok(lane.includes('API ×' + size('api_instances')));
+    assert.ok(lane.includes(size('postgres_nodes') + ' nodo'));
+  }
+});
+
+test('each module opens an offline excerpt matching its Terraform file', () => {
+  const modules = [...html.matchAll(/data-excerpt="(\w+)"/g)].map(([, key]) => key);
+  assert.deepEqual(modules.sort(), ['monitoring', 'network', 'registry', 'storage', 'workload']);
+  const normalize = code => code.replace(/^[ \t]+/gm, '').replaceAll('\r', '');
+  for (const key of [...modules, 'dev', 'prod']) {
+    const { path, code } = excerpts[key];
+    assert.ok(code.trim().length > 50);
+    const source = readFileSync(new URL(path, root), 'utf8');
+    assert.ok(normalize(source).includes(normalize(code)), path);
+  }
+  for (const [, path] of html.matchAll(/(?:wiki\/|data-path=")([\w-]+)"/g)) {
+    assert.ok(statSync(new URL('docs/wiki/' + path + '.md', root)).isFile());
+  }
+});
+
+test('the local configurator identifies the invalid field before enabling download', () => {
+  assert.ok(html.includes('download="common.auto.tfvars"'));
+  assert.equal(invalidField('demo', 'fra1', 'user/project'), null);
+  assert.equal(invalidField('bad-', 'fra1', 'user/project'), 'project');
+  assert.equal(invalidField('demo', 'n/a', 'user/project'), 'region');
+  assert.equal(invalidField('demo', 'fra1', 'user/..'), 'repository');
 });
 
 test('both architecture maps connect every node and point to real source directories', () => {

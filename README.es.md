@@ -6,7 +6,7 @@
 
 [Usar la plantilla](https://github.com/danieljsaldana/goliat-harbor/generate) · [Desplegar directamente con Terraform](docs/wiki/Despliegue-con-Terraform.md) · [Configurar tu aplicación](environments/workload.tfvars.example)
 
-![Goliat observa los buques portacontenedores desde el muelle](site/assets/harbor.webp)
+![Arquitectura de Goliat Harbor con registro compartido y entornos Dev y Prod independientes](site/assets/social-card.png)
 
 ## Empezar por la infraestructura
 

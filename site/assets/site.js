@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const { maps, setup, tfvars, stages, rows, csv } = globalThis.harbor;
+  const { excerpts, environments, maps, setup, tfvars, invalidField, stages, rows, csv } = globalThis.harbor;
   const $ = selector => document.querySelector(selector);
   const all = selector => [...document.querySelectorAll(selector)];
   const svgNS = 'http://www.w3.org/2000/svg';
@@ -9,11 +9,13 @@
   const localized = [
     ...all('[data-en]').map(el => [el, null, [el.textContent, el.dataset.en]]),
     ...all('[data-label]').map(el => [el, 'aria-label', [el.ariaLabel ?? el.getAttribute('aria-label'), el.dataset.label]]),
-    ...all('[data-alt]').map(el => [el, 'alt', [el.alt, el.dataset.alt]]),
+    ...all('[data-path]').map(el => [el, 'href', [el.href, repository + '/wiki/' + el.dataset.path]]),
     [$('title'), null, [document.title, 'Goliat Harbor · Terraform platform for DigitalOcean']]
   ];
   let language = 'es';
-  let diagram = 'app';
+  const views = all('[data-map]').map(button => button.dataset.map);
+  let environment = 'shared';
+  let diagram = 'platform';
   let component = maps.app.start;
   let stage = 0;
   let step = 'config';
@@ -29,6 +31,7 @@
   // Draw only the relationships in the active view. Measure the real HTML
   // buttons so the lines track the layout at small widths or after zooming.
   function connect() {
+    if (diagram === 'platform') return;
     const svg = $('#connections');
     const origin = svg.getBoundingClientRect();
     const boxes = all('#nodes button').map(node => {
@@ -63,18 +66,45 @@
 
   function showComponent(index) {
     component = index;
-    const node = maps[diagram].nodes[index];
     pressed('node', String(index));
+    const node = maps[diagram].nodes[index];
+    showDetail(node, 'tree/main/' + node.source);
+    connect();
+  }
+
+  function showDetail(node, path) {
     $('#kind').textContent = t(node.kind);
     $('#component').textContent = t(node.title);
     $('#description').textContent = t(node.description);
-    $('#contract').textContent = node.contract;
-    $('#source').href = repository + '/tree/main/' + node.source;
-    connect();
+    $('#contract').hidden = !node.contract;
+    $('#contract').textContent = node.contract ?? '';
+    const source = $('#source');
+    source.href = repository + '/' + path;
+    if (diagram === 'platform' && $('#excerpt').showModal) {
+      source.dataset.excerpt = environment === 'shared' ? 'registry' : environment;
+      source.setAttribute('aria-haspopup', 'dialog');
+      source.querySelector('use').setAttribute('href', '#api');
+    } else {
+      delete source.dataset.excerpt;
+      source.removeAttribute('aria-haspopup');
+      source.querySelector('use').setAttribute('href', '#external');
+    }
+  }
+
+  function showEnvironment(key) {
+    environment = key;
+    pressed('env', key);
+    showDetail(environments[key], environments[key].source);
   }
 
   function drawDiagram() {
     pressed('map', diagram);
+    $('#platform').hidden = diagram !== 'platform';
+    $('.canvas').hidden = diagram === 'platform';
+    if (diagram === 'platform') {
+      showEnvironment(environment);
+      return;
+    }
     const buttons = maps[diagram].nodes.map((node, i) => {
       const button = document.createElement('button');
       button.dataset.node = String(i);
@@ -95,6 +125,15 @@
 
   function drawReport() {
     const format = new Intl.NumberFormat(language === 'es' ? 'es-ES' : 'en-US');
+    const max = Math.max(...rows.map(row => row[2]));
+    const bars = rows.map(([name, , tonnes]) => {
+      const row = document.createElement('li');
+      const bar = document.createElement('i');
+      bar.style.setProperty('--value', (100 * tonnes / max) + '%');
+      row.append(name, bar, format.format(tonnes));
+      return row;
+    });
+    $('#berths').replaceChildren(...bars);
     const body = $('#report tbody');
     body.replaceChildren();
     for (const row of rows) {
@@ -115,6 +154,7 @@
     });
     $('#story').textContent = t(data.text);
     $('#endpoint').textContent = data.command;
+    $('#chart').hidden = ready;
     $('#report').hidden = !ready;
     $('#download').hidden = !ready;
     $('#advance').hidden = ready;
@@ -122,16 +162,68 @@
     if (!ready) $('#advance').textContent = t(data.action);
   }
 
+  function highlight(target, snippet) {
+    // Keep user input as text even inside quotes. Highlight only known tokens.
+    const fragments = snippet.split(/("[^"]*"|\b(?:terraform|resource|common|environment|true|false)\b| -\S+)/g);
+    target.replaceChildren(...fragments.map((part, i) => {
+      if (i % 2 === 0) return part;
+      const token = document.createElement('span');
+      token.className = part.startsWith('"') ? 'value' : part.startsWith(' -') ? 'flag' : 'keyword';
+      token.textContent = part;
+      return token;
+    }));
+    target.parentElement.scrollLeft = 0;
+  }
+
+  // With scripts disabled the links still open the source on GitHub.
+  const dialog = $('#excerpt');
+  if (dialog.showModal) {
+    for (const link of all('.module[data-excerpt], #source')) {
+      if (link.dataset.excerpt) link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', event => {
+        if (!link.dataset.excerpt || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const excerpt = excerpts[link.dataset.excerpt];
+        $('#excerpt-title').textContent = link.querySelector('h3')?.textContent ?? $('#component').textContent;
+        $('#excerpt-path').textContent = excerpt.path;
+        $('#full-file').href = repository + '/blob/main/' + excerpt.path;
+        highlight($('#excerpt-code'), excerpt.code);
+        dialog.showModal();
+        dialog.scrollTop = 0;
+      });
+    }
+    $('#dismiss').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const { left, right, top, bottom } = dialog.getBoundingClientRect();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
+    });
+  }
+
+  const errors = {
+    project: ['Usa de 3 a 20 letras minúsculas, cifras o guiones. Empieza por una letra y termina en letra o cifra.',
+      'Use 3 to 20 lowercase letters, digits or hyphens. Start with a letter and end with a letter or digit.'],
+    region: ['Elige una región disponible.', 'Choose an available region.'],
+    repository: ['Indica el repositorio como propietario/proyecto.', 'Enter the repository as owner/project.']
+  };
+
   function drawGuide() {
     pressed('step', step);
-    const hcl = tfvars($('#project').value, $('#region').value, $('#repository').value);
+    const values = [$('#project').value, $('#region').value, $('#repository').value];
+    const error = invalidField(...values);
+    const hcl = tfvars(...values);
+    for (const field of all('.fields input, .fields select')) {
+      field.setAttribute('aria-invalid', String(field.id === error));
+    }
+    $('#field-error').hidden = !error;
+    $('#field-error').textContent = error ? t(errors[error]) : '';
     $('#snippet-file').textContent = setup[step].label;
-    $('#copy').disabled = !hcl;
-    $('#commands').textContent = hcl ? (step === 'config' ? hcl : setup[step].command) : t([
-      'Usa de 3 a 20 caracteres en minúsculas para el proyecto. Empieza por una letra. Indica el repositorio como propietario/proyecto.',
-      'Use a lowercase project slug of 3 to 20 characters starting with a letter. Enter the repository as owner/project.'
-    ]);
-    $('#hint').textContent = t(setup[step].hint);
+    $('#copy').disabled = !!error;
+    $('#save').setAttribute('aria-disabled', String(!!error));
+    if (hcl) $('#save').href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(hcl + '\n');
+    else $('#save').removeAttribute('href');
+    highlight($('#commands'), error ? '' : (step === 'config' ? hcl : setup[step].command));
+    $('#hint').textContent = error ? t(errors[error]) : t(setup[step].hint);
     $('#copy-status').textContent = '';
   }
 
@@ -144,7 +236,6 @@
     }
     pressed('language', language);
     $('#readme').href = repository + '/blob/main/' + t(['README.es.md', 'README.md']);
-    $('#guide').href = repository + '/blob/main/docs/wiki/' + t(['Despliegue-con-Terraform.md', 'Terraform.md']);
     drawDiagram();
     drawReport();
     drawGuide();
@@ -163,13 +254,22 @@
       }
     });
   }
-  for (const button of all('[data-map]')) {
-    button.addEventListener('click', () => {
-      diagram = button.dataset.map;
-      component = maps[diagram].start;
-      drawDiagram();
-    });
+  function changeView(view) {
+    diagram = view;
+    if (maps[diagram]) component = maps[diagram].start;
+    drawDiagram();
   }
+  for (const button of all('[data-env]')) {
+    button.addEventListener('click', () => showEnvironment(button.dataset.env));
+  }
+  for (const button of all('[data-map]')) {
+    button.addEventListener('click', () => changeView(button.dataset.map));
+  }
+  function cycle(direction) {
+    changeView(views[(views.indexOf(diagram) + direction + views.length) % views.length]);
+  }
+  $('#back').addEventListener('click', () => cycle(-1));
+  $('#forward').addEventListener('click', () => cycle(1));
   for (const button of all('[data-step]')) {
     button.addEventListener('click', () => {
       step = button.dataset.step;
@@ -199,11 +299,16 @@
     drawGuide();
   });
 
+  let copyTimer;
   $('#copy').addEventListener('click', async () => {
     const current = step;
     try {
       await navigator.clipboard.writeText($('#commands').textContent);
-      if (current === step) $('#copy-status').textContent = t(['Copiado', 'Copied']);
+      if (current === step) {
+        clearTimeout(copyTimer);
+        $('#copy-status').textContent = t(['Copiado', 'Copied']);
+        copyTimer = setTimeout(() => { $('#copy-status').textContent = ''; }, 2500);
+      }
     } catch {
       const range = document.createRange();
       range.selectNodeContents($('#commands'));
@@ -231,4 +336,16 @@
   document.documentElement.classList.add('js');
   render(new URL(location.href).searchParams.get('lang') ?? preferred);
   new ResizeObserver(connect).observe($('.canvas'));
+
+  const nav = all('nav a');
+  function markSection() {
+    const current = nav.filter(link => $(link.hash).getBoundingClientRect().top <= innerHeight * 0.35).pop();
+    for (const link of nav) {
+      if (link === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  markSection();
+  window.addEventListener('scroll', markSection, { passive: true });
+  window.addEventListener('resize', markSection);
 })();

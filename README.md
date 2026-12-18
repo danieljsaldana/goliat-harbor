@@ -6,7 +6,7 @@
 
 [Use this template](https://github.com/danieljsaldana/goliat-harbor/generate) · [Deploy with plain Terraform](docs/wiki/Terraform.md) · [Bring your own application](environments/workload.tfvars.example)
 
-![Goliat watching container ships in the harbor](site/assets/harbor.webp)
+![Goliat Harbor architecture with a shared registry and separate Dev and Prod environments](site/assets/social-card-en.png)
 
 ## Start with the infrastructure
 
