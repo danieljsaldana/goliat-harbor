@@ -1,0 +1,31 @@
+# Local identity, overrides, plans and credentials
+.harbor/
+.env
+.env.*
+!.env.example
+*.tfstate
+*.tfstate.*
+terraform.tfstate.d/
+*.tfplan
+.terraform/
+*.auto.tfvars
+*.auto.tfvars.json
+*.tfbackend
+override.tf
+*_override.tf
+crash.log
+crash.*.log
+*.pem
+*.key
+.doppler/
+*.log
+# Reproducible outputs
+dist/
+build/
+node_modules/
+coverage/
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.idea/
