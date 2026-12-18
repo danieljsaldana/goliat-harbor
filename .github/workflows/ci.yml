@@ -49,6 +49,18 @@ jobs:
           package-manager-cache: false
       - run: ./harbor check app
   integration:
+    name: integration (Valkey ${{ matrix.valkey }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - valkey: 8
+            compose: compose.yaml:test/valkey8.yaml
+          - valkey: 9
+            compose: compose.yaml
+    env:
+      COMPOSE_FILE: ${{ matrix.compose }}
+      VALKEY_MAJOR: ${{ matrix.valkey }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
@@ -64,6 +76,7 @@ jobs:
           package-manager-cache: false
       - name: Exercise the container image with PostgreSQL, Valkey and S3Mock
         run: |
+          docker compose config --images | grep -F "valkey/valkey:$VALKEY_MAJOR-alpine@sha256:"
           docker compose up --build -d worker
           npm run test:stack
           test "$(docker compose exec -T cache valkey-cli EXISTS marea/v1/2026-06.csv)" = 1
