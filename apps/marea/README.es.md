@@ -6,7 +6,7 @@ Marea genera un CSV por mes con la actividad de un puerto ficticio. Elige junio 
 
 ## Prueba local
 
-Ejecuta estos comandos desde esta carpeta con Node.js 24 y npm.
+Ejecuta estos comandos desde esta carpeta con Node.js 24 o 26 y npm. El contenedor usa Node.js 26 LTS.
 
 ```sh
 npm ci --ignore-scripts
