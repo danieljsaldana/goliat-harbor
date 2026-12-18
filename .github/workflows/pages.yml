@@ -31,7 +31,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY" --jq '{stars: .stargazers_count}' > dist/assets/github.json
+          if gh api "repos/$GITHUB_REPOSITORY" --jq '{stars: .stargazers_count}' > "$RUNNER_TEMP/github.json"; then
+            mv "$RUNNER_TEMP/github.json" dist/assets/github.json
+          else
+            echo "::warning::GitHub star snapshot unavailable. Retaining the website fallback."
+          fi
       - name: Keep a preview inside the repository
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

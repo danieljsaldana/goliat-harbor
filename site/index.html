@@ -16,12 +16,25 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/dm-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/architecture.css">
+  <link rel="stylesheet" href="assets/picker.css">
   <script defer src="assets/model.js"></script>
   <script defer src="assets/site.js"></script>
+  <script defer src="assets/github.js"></script>
+  <script defer src="assets/topology.js"></script>
+  <script defer src="assets/diagram.js"></script>
+  <script defer src="assets/picker.js"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main" data-en="Skip to content">Saltar al contenido</a>
   <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.5 7 .9-5.1 5 1.2 7.1L12 18l-6.2 3.5L7 14.4l-5.1-5 7-.9Z"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.7 12.5a5.7 5.7 0 1 1 8.3-7.7 5.7 5.7 0 1 1 8.3 7.7Z"/></symbol>
+    <symbol id="fit" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><path d="M6 17V3m12 4c0 11-11 5-12 11"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
     <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="github" viewBox="0 0 24 24"><path d="M8.5 21.5v-3c-3.7 1-3.7-2.2-5.3-2.6m12.3 5.6v-3.3c0-1-.3-1.6-.7-2.1 3-.4 6.2-1.5 6.2-6.1 0-1.3-.5-2.5-1.5-3.4.3-.9.4-2.4-.2-3.7-1 .1-2.4.7-3.7 1.5a15 15 0 0 0-7.2 0c-1.3-.8-2.7-1.4-3.7-1.5-.6 1.3-.5 2.8-.2 3.7A4.6 4.6 0 0 0 3 10c0 4.6 3.2 5.7 6.2 6.1-.4.5-.7 1.1-.7 2.1"/></symbol>
@@ -80,7 +93,11 @@
           <button data-language="es" lang="es" aria-label="ES · Español" aria-pressed="true">ES</button>
           <button data-language="en" lang="en" aria-label="EN · English" aria-pressed="false">EN</button>
         </div>
-        <a class="repo" href="https://github.com/danieljsaldana/goliat-harbor" aria-label="GitHub · Goliat Harbor"><svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><span id="stars" hidden></span></a>
+        <a class="repo" href="https://github.com/danieljsaldana/goliat-harbor">
+          <svg aria-hidden="true"><use href="#github"/></svg><span class="repo-title">GitHub</span>
+          <span class="star-action"><svg aria-hidden="true"><use href="#star"/></svg><span data-star-total hidden><span data-star-count></span><span class="sr" data-en=" stars"> estrellas</span></span></span>
+          <span class="sr">Goliat Harbor</span>
+        </a>
       </div>
     </div>
   </header>
@@ -96,10 +113,13 @@
             <a class="btn" href="https://github.com/danieljsaldana/goliat-harbor/generate"><span data-en="Use template">Usar la plantilla</span><svg aria-hidden="true"><use href="#external"/></svg></a>
             <a class="btn outline" href="#start"><svg aria-hidden="true"><use href="#api"/></svg><span data-en="Configure Terraform">Configurar Terraform</span></a>
           </div>
-          <a class="link trial" href="#example"><svg aria-hidden="true"><use href="#play"/></svg><span data-en="Try the sample app">Probar la aplicación de ejemplo</span></a>
+          <div class="hero-links">
+            <a class="link trial" href="#architecture"><svg aria-hidden="true"><use href="#network"/></svg><span data-en="Explore the diagram">Explorar el diagrama</span></a>
+            <a class="link trial" href="#example"><svg aria-hidden="true"><use href="#play"/></svg><span data-en="Try Marea">Probar Marea</span></a>
+          </div>
         </div>
 
-        <div id="architecture" class="board" role="region" aria-label="Arquitectura interactiva" data-label="Interactive architecture">
+        <div id="preview" class="board" role="region" aria-label="Arquitectura interactiva" data-label="Interactive architecture">
           <div class="board-top">
             <h2><svg aria-hidden="true"><use href="#network"/></svg><span data-en="Interactive architecture">Arquitectura interactiva</span></h2>
             <div class="pager interactive">
@@ -166,10 +186,72 @@
       </ul>
     </div>
 
+    <section class="architecture" id="architecture">
+      <div class="section wrap">
+        <div class="heading">
+          <div>
+            <p class="kicker" data-en="01 / Architecture">01 / Arquitectura</p>
+            <h2 data-en="Inside the platform.">La arquitectura por dentro.</h2>
+          </div>
+          <p data-en="Compare Dev and Prod, follow a request or trace a deployment. Select a component to see how it connects to the rest of the system.">Compara Dev y Prod, sigue una petición o recorre el despliegue. Selecciona un componente para ver sus conexiones y el código que lo define.</p>
+        </div>
+        <div class="atlas">
+          <div class="atlas-toolbar interactive">
+            <div class="view-picker">
+              <select id="perspective" data-picker aria-label="Vista del diagrama" data-label="Diagram view">
+                <option value="overview" data-en="Architecture">Arquitectura</option>
+                <option value="network" data-en="Network and access">Red y accesos</option>
+                <option value="app" data-en="Marea application">Aplicación Marea</option>
+                <option value="release" data-en="Deployment">Despliegue</option>
+              </select>
+            </div>
+            <div class="scopes" role="group" aria-label="Entornos" data-label="Environments">
+              <button data-scope="both" aria-pressed="true" data-en="Both">Ambos</button>
+              <button data-scope="dev" aria-pressed="false">Dev</button>
+              <button data-scope="prod" aria-pressed="false">Prod</button>
+            </div>
+            <div class="zoom-tools">
+              <button id="zoom-out" aria-label="Alejar" data-label="Zoom out"><svg aria-hidden="true"><use href="#minus"/></svg></button>
+              <output id="scale" aria-label="Zoom">100%</output>
+              <button id="zoom-in" aria-label="Acercar" data-label="Zoom in"><svg aria-hidden="true"><use href="#plus"/></svg></button>
+              <button id="zoom-fit" aria-label="Ajustar a la ventana" data-label="Fit to window"><svg aria-hidden="true"><use href="#fit"/></svg></button>
+            </div>
+            <a class="link" id="open-diagram" target="_blank" rel="noopener" href="#architecture"><span data-en="Open diagram">Abrir diagrama</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+            <a class="link" id="back-home" href="#architecture" hidden><svg aria-hidden="true"><use href="#arrow"/></svg><span data-en="Back to Harbor">Volver a Harbor</span></a>
+          </div>
+          <div class="atlas-layout">
+            <div id="viewport" tabindex="0" role="region" aria-label="Diagrama desplazable" data-label="Scrollable diagram">
+              <div id="blueprint"><img src="assets/architecture.svg" alt="Diagrama de Goliat Harbor con registro compartido, aplicación y datos por entorno" width="960" height="592"></div>
+            </div>
+            <aside class="inspector interactive" aria-live="polite">
+              <span class="zone" id="zone"></span>
+              <h3 id="resource-title"></h3>
+              <p id="resource-description"></p>
+              <dl>
+                <dt data-en="Access and connections">Acceso y conexiones</dt>
+                <dd id="resource-connection"></dd>
+                <dt data-en="Source path">Ruta en el repositorio</dt>
+                <dd><code id="resource-path"></code></dd>
+              </dl>
+              <a class="link" id="resource-link" href="https://github.com/danieljsaldana/goliat-harbor/tree/main/modules/registry"><span data-en="View on GitHub">Ver en GitHub</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+            </aside>
+          </div>
+          <div class="atlas-caption">
+            <div class="legend">
+              <span class="traffic"><span data-en="Traffic">Tráfico</span></span>
+              <span class="delivery"><span data-en="Deployment">Despliegue</span></span>
+              <span class="private"><span data-en="Data access">Acceso a datos</span></span>
+            </div>
+            <a class="link" id="export-svg" download="goliat-harbor.svg" href="assets/architecture.svg"><svg aria-hidden="true"><use href="#save-file"/></svg><span data-en="Download SVG">Descargar SVG</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section wrap" id="modules">
       <div class="heading">
         <div>
-          <p class="kicker" data-en="01 / Terraform modules">01 / Módulos Terraform</p>
+          <p class="kicker" data-en="02 / Terraform modules">02 / Módulos Terraform</p>
           <h2 data-en="Five modules, two environments.">Cinco módulos, dos entornos.</h2>
         </div>
         <p data-en="Create the registry once. Use the same Terraform code for Dev and Prod with separate settings and state.">Crea el registro una vez. Usa el mismo código de Terraform en Dev y Prod, cada uno con sus variables y su propio estado.</p>
@@ -217,12 +299,12 @@
     <section class="wash" id="start">
       <div class="wrap section pair">
         <div>
-          <p class="kicker" data-en="02 / Configuration">02 / Configuración</p>
+          <p class="kicker" data-en="03 / Configuration">03 / Configuración</p>
           <h2 data-en="Your first Terraform plan.">Tu primer plan de Terraform.</h2>
           <p class="lead" data-en="Edit your project settings to generate the variables file. Preview the commands to plan Shared and Dev. Everything runs in your browser.">Rellena los datos de tu proyecto para generar el archivo de variables. Después, consulta los comandos para planificar Shared y Dev. Todo se prepara en tu navegador.</p>
           <div class="fields interactive">
             <label><span data-en="Project">Proyecto</span><input id="project" type="text" aria-describedby="field-error" value="harbor-demo" maxlength="20" spellcheck="false" autocomplete="off"></label>
-            <label><span data-en="Region">Región</span><select id="region" aria-describedby="field-error"><option>fra1</option><option>ams3</option><option>nyc1</option><option>sfo3</option><option>sgp1</option></select></label>
+            <label><span data-en="Region">Región</span><select id="region" data-picker aria-describedby="field-error"><option>fra1</option><option>ams3</option><option>nyc1</option><option>sfo3</option><option>sgp1</option></select></label>
             <label><span data-en="GitHub repository">Repositorio de GitHub</span><input id="repository" type="text" aria-describedby="field-error" value="example-owner/example-project" maxlength="140" spellcheck="false" autocomplete="off"></label>
           </div>
           <p role="status" id="field-error" hidden></p>
@@ -259,7 +341,7 @@
 
     <section id="example" class="wrap section pair">
       <div>
-        <p class="kicker" data-en="03 / Optional sample app">03 / Aplicación de ejemplo opcional</p>
+        <p class="kicker" data-en="04 / Optional sample app">04 / Aplicación de ejemplo opcional</p>
         <h2 data-en="Try Harbor with Marea.">Prueba Harbor con Marea.</h2>
         <p class="lead" data-en="Request a port activity report and follow the job from the API to the worker. Download the CSV when it’s ready. This demo uses sample data in your browser.">Pide un informe de actividad portuaria y sigue la solicitud desde la API hasta el worker. Descarga el CSV al terminar. Esta simulación usa datos de ejemplo en tu navegador.</p>
         <p data-en="Run Marea locally from the full repository or replace it with your own application.">Ejecuta Marea en local desde el repositorio completo o sustitúyela por tu aplicación.</p>
@@ -304,7 +386,7 @@
 
     <section id="deploy" class="night">
       <div class="wrap section">
-        <p class="kicker" data-en="04 / Deployment">04 / Despliegue</p>
+        <p class="kicker" data-en="05 / Deployment">05 / Despliegue</p>
         <h2 data-en="From Dev to Prod.">De Dev a Prod.</h2>
         <ol class="timeline">
           <li>
@@ -328,9 +410,15 @@
             <p data-en="Check /healthz and /readyz. Review the Prod plan with its own credentials before promoting the release.">Comprueba /healthz y /readyz. Revisa el plan de Prod con sus propias credenciales antes de promover la versión.</p>
           </li>
         </ol>
-        <div class="buttons">
-          <a class="link" href="https://github.com/danieljsaldana/goliat-harbor/wiki/Seguridad" data-path="Security"><span data-en="Secrets and permissions">Secretos y permisos</span><svg aria-hidden="true"><use href="#external"/></svg></a>
-          <a class="link" href="https://github.com/danieljsaldana/goliat-harbor/wiki/Operacion" data-path="Operations"><span data-en="Operations and costs">Operación y costes</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+        <div class="deploy-links">
+          <div class="buttons">
+            <a class="link" href="https://github.com/danieljsaldana/goliat-harbor/wiki/Seguridad" data-path="Security"><span data-en="Secrets and permissions">Secretos y permisos</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+            <a class="link" href="https://github.com/danieljsaldana/goliat-harbor/wiki/Operacion" data-path="Operations"><span data-en="Operations and costs">Operación y costes</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+          </div>
+          <a class="referral" href="https://www.digitalocean.com/?refcode=79a1c965880f&amp;utm_campaign=Referral_Invite&amp;utm_medium=Referral_Program&amp;utm_source=badge" target="_blank" rel="sponsored noopener noreferrer">
+            <span data-en="Referral link">Enlace de referido</span>
+            <img src="https://web-platforms.sfo2.cdn.digitaloceanspaces.com/WWW/Badge%203.svg" srcset="assets/digitalocean-badge.svg 1x" width="200" height="65" alt="DigitalOcean Referral Badge" loading="lazy">
+          </a>
         </div>
       </div>
     </section>
@@ -387,7 +475,8 @@
         <a href="https://github.com/danieljsaldana/goliat-harbor/wiki">Wiki</a>
         <a href="https://github.com/danieljsaldana/goliat-harbor/blob/main/LICENSE" data-en="Noncommercial use">Uso no comercial</a>
         <a href="https://danieljsaldana.dev/" rel="author">Daniel J. Saldaña ↗</a>
-        <a href="https://github.com/sponsors/danieljsaldana">Sponsor ↗</a>
+        <a class="give-star" href="https://github.com/danieljsaldana/goliat-harbor" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#star"/></svg><span data-en="Star on GitHub">Dar una estrella</span><span data-star-total hidden><span data-star-count></span><span class="sr" data-en=" stars"> estrellas</span></span></a>
+        <a class="sponsor" href="https://github.com/sponsors/danieljsaldana" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#heart"/></svg>Sponsor</a>
       </div>
     </div>
   </footer>

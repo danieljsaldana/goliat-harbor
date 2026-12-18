@@ -23,7 +23,7 @@
   const t = pair => pair[language === 'es' ? 0 : 1];
 
   function pressed(group, value) {
-    for (const button of all('[data-' + group + ']')) {
+    for (const button of all('button[data-' + group + ']')) {
       button.setAttribute('aria-pressed', String(button.dataset[group] === value));
     }
   }
@@ -239,6 +239,7 @@
     drawDiagram();
     drawReport();
     drawGuide();
+    document.dispatchEvent(new Event('harbor:language'));
   }
 
   for (const button of all('[data-language]')) {
@@ -319,18 +320,6 @@
     }
   });
 
-  // A Pages build may provide a public snapshot. The site never calls the GitHub API.
-  if (location.protocol === 'https:' || location.protocol === 'http:') {
-    fetch('assets/github.json', { credentials: 'omit' })
-      .then(response => response.ok ? response.json() : null)
-      .then(data => {
-        if (!Number.isSafeInteger(data?.stars) || data.stars < 0) return;
-        $('#stars').textContent = '★ ' + data.stars;
-        $('#stars').hidden = false;
-      })
-      .catch(() => {});
-  }
-
   let preferred;
   try { preferred = localStorage.getItem(languageKey); } catch { /* Optional preference. */ }
   document.documentElement.classList.add('js');
@@ -339,7 +328,7 @@
 
   const nav = all('nav a');
   function markSection() {
-    const current = nav.filter(link => $(link.hash).getBoundingClientRect().top <= innerHeight * 0.35).pop();
+    const current = nav.filter(link => $(link.hash).getBoundingClientRect().top <= innerHeight * 0.35).pop() || nav[0];
     for (const link of nav) {
       if (link === current) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');

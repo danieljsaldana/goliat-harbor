@@ -67,11 +67,20 @@ nav [aria-current]::after { content: ""; position: absolute; bottom: 1px; left: 
 .switch, .repo { border-radius: 9px; border: 1px solid var(--line); font-size: .88rem; font-weight: 700; height: 38px }
 .switch { background: var(--mist); padding: 3px; color: var(--body) }
 .switch button { font-size: .81rem; width: 34px; height: 100%; border-radius: 6px }
+.switch button:hover { color: var(--blue) }
 .switch [aria-pressed=true] { color: var(--blue); background: white; box-shadow: 0 1px 5px #0e498e2b }
 .repo { gap: 8px; padding-inline: 14px; border-color: #bfcee0 }
 .repo:hover { border-color: var(--blue); color: var(--blue) }
 .repo svg { width: 19px; height: 19px }
-#stars { font-size: .78rem }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.star-action, .give-star, .sponsor { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap }
+.star-action { padding-left: 10px; border-left: 1px solid var(--line); font-variant-numeric: tabular-nums; font-size: .8rem }
+.repo .star-action svg, .give-star svg { width: 16px; height: 16px; stroke: #ae6200; fill: #ffda7c }
+.sponsor, .give-star { height: 37px; border-radius: 8px; padding-inline: 12px; border: 1px solid var(--line); font-size: .86rem; font-weight: 600; color: var(--ink) }
+.sponsor svg { color: #ba1861; fill: #ffe0ec }
+footer .sponsor:hover { color: #a00b53; border-color: #efa8cc; background: #fff5fa }
+.give-star:hover { border-color: #97c4ff }
+.hero-links { display: flex; gap: 15px 24px; align-items: center; flex-wrap: wrap }
 
 /* The contours sit behind the interactive drawing, clear of the text. */
 .hero { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse at 87% 45%, #d2e7ff 0, transparent 56%), linear-gradient(110deg, #fff 14%, #f5faff 60%, #e6f3ff 100%) }
@@ -189,13 +198,15 @@ h1 em { font-style: normal; color: var(--blue) }
 
 /* Local configuration */
 .wash { background: var(--mist); border-block: 1px solid #e6eff9 }
-.fields { margin-top: 24px; display: grid; gap: 14px; grid-template-columns: minmax(0,2fr) minmax(100px,1fr) }
+.fields { margin-top: 24px; display: grid; gap: 14px; grid-template-columns: minmax(0,2fr) minmax(128px,1fr) }
 .fields label { display: grid; gap: 6px; font-size: .85rem; font-weight: 600 }
 .fields label:last-child { grid-column: 1/-1 }
 input, select { font: 400 .96rem "DM Sans", sans-serif; background: white; border-radius: 8px; border: 1px solid #c3d6e8; padding: 12px; width: 100%; height: 46px }
 .terminal { background: var(--deep); color: #e3f2ff; border: 1px solid #17395b; border-radius: 16px; box-shadow: 0 16px 38px -12px #163a6026 }
 .tabs { display: flex; gap: 10px; padding: 14px 20px; border-bottom: 1px solid #305070; background: #0c2747 }
 .tabs button { padding: 7px 15px; font-size: .92rem }
+.tabs button[aria-pressed=true] small { font-weight: 700 }
+.tabs button[aria-pressed=true]::after { content: ""; background: #64e4cf; width: 5px; height: 5px; border-radius: 50%; align-self: center }
 .tabs button[aria-pressed=true] { background: #214774; color: white; box-shadow: inset 0 0 0 1px #4570a1 }
 .tabs [aria-pressed=true] small { color: #d2eaff }
 [aria-invalid=true] { border-color: #b82035 }
@@ -263,7 +274,11 @@ tfoot { background: #e6f7f3; color: #00645b; font-weight: 700 }
 .night { background: radial-gradient(ellipse at 87% -45%,#164e83,transparent 68%), #0a233e; color: white }
 .night .section { padding-block: clamp(64px,6.1vw,95px) }
 .night .kicker, .night .link { color: #89d3ff }
-.night .buttons { margin-top: 34px; gap: 30px }
+.deploy-links { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #315175; margin-top: 38px; padding-top: 30px; gap: 20px; flex-wrap: wrap }
+.deploy-links .buttons { margin: 0; gap: 28px }
+.referral { display: inline-flex; align-items: center; gap: 15px; color: #c2d5ea; font-size: .82rem }
+.referral img { display: block; width: 170px; height: auto }
+.referral:hover { color: white; transform: translateY(-2px) }
 .timeline { margin-top: 40px; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 42px }
 .timeline li { position: relative }
 .timeline li:not(:last-child)::after { content: ""; position: absolute; height: 1px; top: 21px; left: 60px; right: -25px; background: #39618b }
@@ -303,6 +318,9 @@ footer .brand { font-size: 1.13rem; gap: 8px }
   .timeline { gap: 28px }
   .timeline li:not(:last-child)::after { right: -12px }
 }
+@media (max-width: 1080px) {
+  .repo-title { display: none }
+}
 @media (max-width: 980px) {
   :root { scroll-padding-top: 114px }
   .bar { flex-wrap: wrap; row-gap: 0; padding-top: 12px }
@@ -338,7 +356,12 @@ footer .brand { font-size: 1.13rem; gap: 8px }
   .repo svg { width: 17px }
   .switch, .repo { height: 35px }
   .switch button { width: 29px; font-size: .75rem }
-  #stars { display: none }
+  .repo-title { display: none }
+  .star-action { padding-left: 6px; gap: 4px }
+  .hero-links { gap: 17px; justify-content: center }
+  .trial { font-size: .85rem }
+  .referral { flex-direction: row-reverse; gap: 10px }
+  .referral img { width: 148px }
   nav { gap: 0; justify-content: space-between; font-size: clamp(.7rem, 3.32vw, .89rem); padding-block: 6px }
   .section { padding-block: 60px }
   .hero .pair { padding-block: 43px 37px; gap: 34px }
@@ -394,6 +417,7 @@ footer .brand { font-size: 1.13rem; gap: 8px }
   .module p { margin-block: 15px; font-size: .9rem }
   .tabs { gap: 0; padding: 10px 12px }
   .tabs button { font-size: .83rem; flex: 1; padding-inline: 3px }
+  .tabs button[aria-pressed=true]::after { display: none }
   .filename, #hint, .shell { padding-inline: 15px }
   .filename { font-size: .75rem; gap: 6px }
   .shell { padding-block: 14px }
@@ -426,7 +450,13 @@ footer .brand { font-size: 1.13rem; gap: 8px }
 }
 @media (max-width: 374px) {
   .wrap, .hero .pair { width: calc(100% - 26px) }
-  .repo span, .board h2 svg, .filename > svg { display: none }
+  .board h2 svg, .filename > svg { display: none }
+  .repo { padding-inline: 6px }
+  .star-action { font-size: .73rem; padding-left: 4px; gap: 2px }
+  .repo:has([data-star-total]:not([hidden])) > svg { display: none }
+  .repo:has([data-star-total]:not([hidden])) .star-action { border: 0; padding: 0 }
+  .hero-links { gap: 10px }
+  .trial { font-size: .8rem }
   .board { --gutter: 10px }
   .service { font-size: .73rem }
   .service small { font-size: .6rem }

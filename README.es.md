@@ -1,6 +1,6 @@
 # Goliat Harbor
 
-[English](README.md) · **Español** · [Wiki](https://github.com/danieljsaldana/goliat-harbor/wiki) · [Web](site/) · [Paquetes Terraform](https://github.com/danieljsaldana/goliat-harbor/actions/workflows/ci.yml)
+[English](README.md) · **Español** · [Wiki](https://github.com/danieljsaldana/goliat-harbor/wiki) · [Web](site/) · [Paquetes Terraform](https://github.com/danieljsaldana/goliat-harbor/actions/workflows/ci.yml) · [Patrocinar](https://github.com/sponsors/danieljsaldana)
 
 **Una plantilla Terraform para DigitalOcean App Platform.** Crea un registro compartido y despliega tu propia web estática, API, worker, migración y tarea de mantenimiento. Cada entorno tiene su propio proyecto, VPC, PostgreSQL, Valkey y bucket privado en Spaces. Configura sondas, rutas, comandos y procesos desde los archivos tfvars.
 
@@ -47,6 +47,8 @@ workload = {
 ```
 
 El [stack compartido](stacks/shared) gestiona el [registro](modules/registry). El [stack de entorno](stacks/environment) combina [red](modules/network), [almacenamiento](modules/storage), [aplicación](modules/workload) y [supervisión](modules/monitoring). Consulta la [referencia](environments/README.es.md) para reutilizar un registro, cambiar tamaños y revisar las reglas de acceso.
+
+[Ver arquitectura en SVG](site/assets/architecture.svg) · Abre `site/index.html` para comparar Dev y Prod, consultar los módulos y descargar cada vista.
 
 ```mermaid
 flowchart LR
