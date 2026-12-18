@@ -178,9 +178,21 @@
         down(migrate, app, 'delivery', 340, 0, -28);
         across(gh, app, 'delivery');
         down(app, job, 'delivery', 449, -40);
-        down(app, uptime, 'traffic', 449, 40);
+        // The external probe requests readiness from the running app.
+        edges.push({ from: uptime.id, to: app.id, type: 'traffic',
+          path: 'M' + (uptime.x + uptime.w / 2) + ' ' + uptime.y + 'V' + (dy + 449) +
+            'H' + (app.x + app.w / 2 + 40) + 'V' + (app.y + app.h) });
       }
     });
+    // Keep parallel environments in sync. In overview, the API, worker
+    // and jobs share a data bus, so show one source at a time.
+    const steps = {
+      overview: { registry: 0, github: 0, secrets: 0, platform: 1, api: 2, worker: 3, jobs: 4 },
+      network: { client: 0, uptime: 0, ingress: 1, api: 2, firewall: 3 },
+      app: { reports: 0, api: 1, queue: 2, worker: 3 },
+      release: { registry: 0, secrets: 0, bootstrap: 0, migration: 1, github: 1, platform: 2, uptime: 3 }
+    }[view];
+    for (const edge of edges) edge.step = steps[edge.from.split('-')[1]];
     return { width, height: 592 + offset, stacked, nodes, edges, areas };
   }
   globalThis.harbor.topology = topology;

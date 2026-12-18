@@ -169,7 +169,7 @@
 
   const release = {
     start: 0,
-    links: [[0, 1], [1, 2], [3, 1], [3, 2], [2, 4], [2, 5]],
+    links: [[0, 1], [1, 2], [3, 1], [3, 2], [2, 4], [5, 2]],
     nodes: [
       component('box', ['Registry', 'Registry'], ['Recurso compartido', 'Shared resource'], [
         'Dev y Prod pueden usar imágenes del mismo registro DOCR. Cada entorno selecciona una etiqueta y reutiliza esa imagen para la API, el worker y los dos trabajos.',

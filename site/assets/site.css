@@ -153,12 +153,13 @@ h1 em { font-style: normal; color: var(--blue) }
 .registry[aria-pressed=true] { background: #f0f8ff; box-shadow: 0 0 0 2px #56a6ff, 0 2px 22px #217dff31 }
 .fork { display: flex; justify-content: center; height: 35px; position: relative; color: #64b7fa; pointer-events: none }
 .fork::before, .fork::after, .fork i::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); top: 0; height: 50%; width: 1px; background: currentColor }
+.fork svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 2 }
 .fork i { position: relative; top: 48%; height: 52%; width: calc(25% + 4px); border-top: 1.5px solid }
 .fork i:first-child { border-left: 1.5px solid; border-top-left-radius: 8px }
-.fork i:last-child { border-right: 1.5px solid; border-top-right-radius: 8px; color: #5adec4 }
+.fork i:last-of-type { border-right: 1.5px solid; border-top-right-radius: 8px; color: #5adec4 }
 .fork::after, .fork i::after { width: 6px; height: 6px; top: calc(48% - 3px); border-radius: 50%; box-shadow: 0 0 0 3px #69c4ff24 }
 .fork i::after { top: auto; bottom: -3px; left: 0; z-index: 1 }
-.fork i:last-child::after { left: 100% }
+.fork i:last-of-type::after { left: 100% }
 .lanes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
 .lane { --accent: #83caff; flex-direction: column; align-items: stretch; background: #102f52; padding: 14px 18px 9px; border-color: #396494 }
 .lane.prod { --accent: #67e6ce; background: #0c3347; border-color: #28707b }
@@ -168,7 +169,7 @@ h1 em { font-style: normal; color: var(--blue) }
   .lane:hover { background-color: #174073 }
   .lane.prod:hover { background-color: #104856 }
   .lane:hover .service svg { color: white }
-  #platform:has(.dev:hover) .fork i:first-child, #platform:has(.prod:hover) .fork i:last-child { color: white }
+  #platform:has(.dev:hover) .fork i:first-child, #platform:has(.prod:hover) .fork i:last-of-type { color: white }
 }
 .fork i, .service svg { transition: color .18s }
 .lane-title { margin-bottom: 5px; gap: 5px }
@@ -189,8 +190,7 @@ h1 em { font-style: normal; color: var(--blue) }
 .detail code { color: #89eddb; font-size: .78rem; display: block; white-space: pre-line; margin-top: 9px; overflow-wrap: anywhere }
 .canvas { position: relative; padding-block: 12px }
 #connections { position: absolute; inset: 0; width: 100%; height: 100%; color: #4a739d; pointer-events: none }
-#connections .active { color: #5fe4d2; stroke-dasharray: 6 6; animation: flow 1s linear infinite }
-@keyframes flow { to { stroke-dashoffset: -24 } }
+#connections .active { color: #5fe4d2; stroke-dasharray: 6 6 }
 #nodes { display: grid; position: relative; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 92px 7% }
 #nodes button { min-height: 88px; padding: 10px 1px; border-radius: 10px; font-weight: 600; line-height: 1.25; display: grid; place-content: center; justify-items: center; gap: 9px; background: #102f52; border: 1px solid #396494 }
 #nodes svg { width: 25px; height: 25px; color: var(--sky) }
@@ -522,6 +522,7 @@ footer .brand { font-size: 1.13rem; gap: 8px }
 }
 @media (max-width: 374px) {
   .wrap, .hero .pair { width: calc(100% - 26px) }
+  .board h2 { font-size: .88rem }
   .board h2 svg, .filename > svg { display: none }
   .repo { padding-inline: 6px }
   .star-action { font-size: .73rem; padding-left: 4px; gap: 2px }

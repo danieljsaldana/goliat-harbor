@@ -19,6 +19,8 @@
 .zoom-tools button { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 7px; color: #355574 }
 .zoom-tools button:hover { background: var(--mist); color: var(--blue) }
 .zoom-tools svg { width: 18px }
+.zoom-tools [data-motion] { color: var(--blue); background: #eaf3ff; margin-right: 5px }
+.zoom-tools [data-motion]:hover { background: #d7eaff }
 #zoom-fit { margin-left: 4px; border: 1px solid var(--line) }
 #scale { width: 4.5ch; font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center }
 .atlas-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(254px, 23vw, 310px) }
@@ -30,7 +32,7 @@
 #viewport[data-pan] { cursor: grab }
 #viewport.dragging, #viewport.dragging g { cursor: grabbing }
 :root:not(.js) .atlas-layout { grid-template-columns: minmax(0,1fr) }
-#blueprint g { cursor: pointer; outline: none }
+#blueprint [data-point] { cursor: pointer; outline: none }
 #blueprint svg > path { transition: opacity .16s, stroke-width .16s; pointer-events: none }
 #blueprint [data-tracing] > path { opacity: .16 }
 #blueprint [data-tracing] > path[data-traced] { opacity: 1; stroke-width: 2.8 }

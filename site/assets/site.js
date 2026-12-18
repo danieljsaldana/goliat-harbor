@@ -28,11 +28,30 @@
     }
   }
 
+  const animatePreview = globalThis.harbor.createFlow($('.plate'), true);
+  function connectFork() {
+    const svg = $('.fork svg');
+    const { width, height, left } = svg.getBoundingClientRect();
+    if (!width) return;
+    const split = height * .48 + .5;
+    const branches = all('.fork i').map((branch, index) => {
+      const bounds = branch.getBoundingClientRect();
+      const x = index ? bounds.right - left - .5 : bounds.left - left + .5;
+      const bend = x + (index ? -8 : 8);
+      return {
+        env: index ? 'prod' : 'dev', step: 0, color: index ? '#44ffda' : '#59bcff',
+        d: 'M' + width / 2 + ' 0V' + split + 'H' + bend + 'Q' + x + ' ' + split + ' ' + x + ' ' + (split + 8) + 'V' + height
+      };
+    });
+    animatePreview(svg, branches.filter(b => environment === 'shared' || b.env === environment));
+  }
+
   // Draw only the relationships in the active view. Measure the real HTML
   // buttons so the lines track the layout at small widths or after zooming.
   function connect() {
-    if (diagram === 'platform') return;
+    if (diagram === 'platform') return connectFork();
     const svg = $('#connections');
+    const routes = [];
     const origin = svg.getBoundingClientRect();
     const boxes = all('#nodes button').map(node => {
       const rect = node.getBoundingClientRect();
@@ -58,10 +77,14 @@
         line.setAttribute('d', 'M' + x1 + ' ' + start + ' C' +
           x1 + ' ' + middle + ' ' + x2 + ' ' + middle + ' ' + x2 + ' ' + end);
       }
-      if (component === from || component === to) line.classList.add('active');
+      if (component === from || component === to) {
+        line.classList.add('active');
+        routes.push({ d: line.getAttribute('d'), step: component === to ? 0 : 1, color: '#46ffdb' });
+      }
       return line;
     });
     svg.replaceChildren(...paths.sort((a, b) => a.classList.length - b.classList.length));
+    animatePreview(svg, routes);
   }
 
   function showComponent(index) {
@@ -94,6 +117,7 @@
   function showEnvironment(key) {
     environment = key;
     pressed('env', key);
+    connectFork();
     showDetail(environments[key], environments[key].source);
   }
 
@@ -324,7 +348,7 @@
   try { preferred = localStorage.getItem(languageKey); } catch { /* Optional preference. */ }
   document.documentElement.classList.add('js');
   render(new URL(location.href).searchParams.get('lang') ?? preferred);
-  new ResizeObserver(connect).observe($('.canvas'));
+  new ResizeObserver(connect).observe($('.plate'));
 
   const nav = all('nav a');
   function markSection() {

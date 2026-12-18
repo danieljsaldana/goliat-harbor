@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="assets/architecture.css">
   <link rel="stylesheet" href="assets/picker.css">
   <script defer src="assets/model.js"></script>
+  <script defer src="assets/motion.js"></script>
   <script defer src="assets/site.js"></script>
   <script defer src="assets/github.js"></script>
   <script defer src="assets/topology.js"></script>
@@ -54,6 +55,8 @@
     <symbol id="close-icon" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
     <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
     <symbol id="save-file" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></symbol>
+    <symbol id="resume" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8v8l6-4Z" fill="currentColor" stroke-width="1"/></symbol>
     <symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
     <symbol id="file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7l-5-5v5h5m-8 5-2 2 2 2m3-4 2 2-2 2"/></symbol>
@@ -187,6 +190,7 @@
           <div class="board-top">
             <h2><svg aria-hidden="true"><use href="#network"/></svg><span data-en="Interactive architecture">Arquitectura interactiva</span></h2>
             <div class="pager interactive">
+              <button type="button" data-motion aria-label="Pausar animaciones"><svg aria-hidden="true"><use href="#pause"/></svg></button>
               <button id="back" aria-label="Vista anterior" data-label="Previous view"><svg aria-hidden="true"><use href="#next"/></svg></button>
               <button id="forward" aria-label="Vista siguiente" data-label="Next view"><svg aria-hidden="true"><use href="#next"/></svg></button>
             </div>
@@ -203,7 +207,7 @@
                 <span><small data-en="Shared">Compartido</small><strong>Container Registry</strong></span>
                 <code>DOCR</code>
               </button>
-              <div class="fork" aria-hidden="true"><i></i><i></i></div>
+              <div class="fork" aria-hidden="true"><i></i><i></i><svg></svg></div>
               <div class="lanes">
                 <button class="lane dev" data-env="dev" aria-pressed="false">
                   <span class="lane-title"><b>DEV</b><code>10.42.0.0/20</code></span>
@@ -275,6 +279,7 @@
               <button data-scope="prod" aria-pressed="false">Prod</button>
             </div>
             <div class="zoom-tools">
+              <button type="button" data-motion aria-label="Pausar animaciones"><svg aria-hidden="true"><use href="#pause"/></svg></button>
               <button id="zoom-out" aria-label="Alejar" data-label="Zoom out"><svg aria-hidden="true"><use href="#minus"/></svg></button>
               <output id="scale" aria-label="Zoom">100%</output>
               <button id="zoom-in" aria-label="Acercar" data-label="Zoom in"><svg aria-hidden="true"><use href="#plus"/></svg></button>

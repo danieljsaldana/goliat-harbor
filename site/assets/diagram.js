@@ -9,6 +9,7 @@
   const perspective = $('perspective');
   const viewport = $('viewport');
   const host = $('blueprint');
+  const animateDiagram = globalThis.harbor.createFlow(host);
   const t = (es, en) => root.lang === 'en' ? en : es;
   const keys = [...perspective.options].map(option => option.value);
   const narrow = matchMedia('(max-width: 700px)');
@@ -91,7 +92,10 @@
     });
     g.addEventListener('blur', () => trace());
     const activate = () => select(n.id);
-    g.addEventListener('click', activate);
+    g.addEventListener('click', event => {
+      activate();
+      if (event.pointerType === 'touch' || matchMedia('(hover: none)').matches) trace(n.id);
+    });
     g.addEventListener('keydown', event => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
@@ -110,8 +114,10 @@
     };
   }
 
-  let updateCards = [], paths = [];
+  let updateCards = [], paths = [], showFlow;
+
   function trace(id) {
+    showFlow(id);
     const neighbors = new Set();
     graph.edges.forEach(({ from, to }, index) => {
       const match = id === from || id === to;
@@ -197,6 +203,12 @@
       d: edge.path, fill: 'none', stroke: inks[edge.type], 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
       'stroke-dasharray': edge.type === 'delivery' ? '5 5' : 'none', 'marker-end': 'url(#arrow-' + edge.type + ')'
     }));
+    showFlow = animateDiagram(svg, graph.edges.map(edge => ({
+      ...edge, d: edge.path, color: inks[edge.type]
+    })));
+    svg.addEventListener('click', event => {
+      if (!event.target.closest('[data-point]')) trace();
+    });
     updateCards = graph.nodes.map(card);
     select(point);
     resize();
@@ -247,6 +259,7 @@
   $('export-svg').addEventListener('click', event => {
     const link = event.currentTarget;
     const copy = svg.cloneNode(true);
+    copy.querySelector('[data-flow-layer]')?.remove();
     copy.removeAttribute('data-tracing');
     copy.querySelectorAll('[data-traced]').forEach(node => node.removeAttribute('data-traced'));
     copy.querySelectorAll('g').forEach(node => {

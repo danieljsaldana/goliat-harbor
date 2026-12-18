@@ -13,7 +13,7 @@ const scopes = ['both', 'dev', 'prod'];
 const views = ['overview', 'network', 'app', 'release'];
 
 test('the detailed diagram has linked, localized nodes in each perspective and scope', () => {
-  for (const file of ['picker', 'diagram', 'topology']) new Script(read('site/assets/' + file + '.js'));
+  for (const file of ['picker', 'diagram', 'topology', 'motion']) new Script(read('site/assets/' + file + '.js'));
   for (const view of views) {
     assert.ok(html.includes('value="' + view + '"'));
     for (const scope of scopes) {
@@ -38,11 +38,37 @@ test('the detailed diagram has linked, localized nodes in each perspective and s
           }
         }
         for (const edge of edges) {
+          assert.ok(Number.isInteger(edge.step) && edge.step >= 0, view + ': ' + edge.from);
           assert.ok(ids.has(edge.from) && ids.has(edge.to) && !edge.path.includes('NaN'));
           const [a, b] = [edge.from, edge.to].map(id => id.split('-')[0]);
           assert.ok(a === b || a === 'shared');
         }
       }
+    }
+  }
+});
+
+test('animated stages follow the routes and separate shared data paths', () => {
+  for (const view of views) {
+    const { edges } = topology(view, 'both', 'es');
+    const seen = new Map();
+    for (const edge of edges) {
+      // Uptime probes the ready app after rollout, not before deployment.
+      if (view !== 'release' || !edge.from.endsWith('-uptime')) {
+        for (const next of edges.filter(other => other.from === edge.to)) {
+          assert.ok(edge.step < next.step, edge.from + ' before ' + next.from);
+        }
+      }
+      const route = [edge.from, edge.to].join('/').replace(/(?:dev|prod)-/g, '');
+      if (seen.has(route)) assert.equal(edge.step, seen.get(route));
+      seen.set(route, edge.step);
+    }
+    if (view === 'overview') {
+      assert.equal(new Set(['api', 'worker', 'jobs'].map(key => seen.get(key + '/database'))).size, 3);
+    }
+    if (view === 'release') {
+      assert.ok(seen.get('uptime/platform') > seen.get('platform/maintenance'));
+      assert.ok(globalThis.harbor.maps.release.links.some(([from, to]) => from === 5 && to === 2));
     }
   }
 });
@@ -68,7 +94,7 @@ test('architecture preview, referral badge and funding destinations are complete
   const svg = read('site/assets/architecture.svg');
   for (const node of topology('overview', 'both', 'es').nodes) assert.ok(svg.includes(node.title));
   for (const [, ref] of svg.matchAll(/href="#([^"]+)"/g)) assert.ok(svg.includes('id="' + ref + '"'));
-  assert.doesNotMatch(svg, /<script|(?:href|src)="https?:/);
+  assert.doesNotMatch(svg, /<script|<animate|data-flow-layer|(?:href|src)="https?:/);
   const badge = read('site/assets/digitalocean-badge.svg');
   assert.match(badge, /viewBox="0 0 200 65"/);
   assert.doesNotMatch(badge, /<script|<foreignObject|<image|(?:href|src)="https?:/i);
@@ -98,8 +124,11 @@ test('small screens stack both complete lanes and retain each connection', () =>
     for (const edge of small.edges) {
       assert.doesNotMatch(edge.path, /undefined|NaN/);
       const target = small.nodes.find(n => n.id === edge.to);
-      if (edge.path.includes('V')) assert.ok(edge.path.endsWith('V' + target.y), edge.path);
-      else assert.ok(edge.path.includes(' ' + (target.y + target.h / 2) + 'H'));
+      const source = small.nodes.find(n => n.id === edge.from);
+      if (edge.path.includes('V')) {
+        const bottom = source.y > target.y;
+        assert.ok(edge.path.endsWith('V' + (target.y + (bottom ? target.h : 0))), edge.path);
+      } else assert.ok(edge.path.includes(' ' + (target.y + target.h / 2) + 'H'));
     }
   }
 });
