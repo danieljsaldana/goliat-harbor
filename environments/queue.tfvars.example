@@ -1,0 +1,32 @@
+# Own app with an asynchronous queue consumer and a post-deploy cache warmup.
+# Set common.source_dir = "apps/portal" and common.image_name = "catalog".
+# After bootstrap, configure Doppler and replace the tag with your published image.
+bootstrap = false
+image_tag = "sha-0123456789ab"
+
+workload = {
+  output_dir      = "dist"
+  api_port        = 8080
+  api_prefix      = "/api"
+  readiness_path  = "/api/ready"
+  liveness_path   = "/api/live"
+  monitoring_path = "/api/ready"
+
+  # The consumer reads from Valkey without listening on an HTTP port.
+  worker_enabled       = true
+  worker_probe_enabled = false
+  migration_enabled    = false
+  job_enabled          = true
+
+  commands = {
+    web    = "npm ci && npm run build"
+    api    = "/app/catalog serve"
+    worker = "/app/catalog consume"
+    job    = "/app/catalog warmup"
+  }
+}
+
+# This example opts into an external HTTPS check. Review Uptime pricing first.
+# The probe checks the public API, not the queue consumer. No email alerts.
+uptime_enabled = true
+alert_emails   = []

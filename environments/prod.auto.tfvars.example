@@ -1,9 +1,37 @@
-# Activate only after a successful bootstrap and Doppler sync.
-# Pin a unique image revision published to your installation's DOCR registry.
+# Activate Marea in prod after bootstrap and Doppler sync.
+# Promote the same DOCR image tag verified in Dev.
 bootstrap = false
 image_tag = "sha-0123456789ab"
 
-# Optional. Replace with the private egress IPs reported by App Platform.
+workload = {
+  # Serve the static build at / and preserve the API prefix.
+  output_dir      = "dist"
+  api_port        = 8080
+  api_prefix      = "/api"
+  readiness_path  = "/readyz"
+  liveness_path   = "/healthz"
+  monitoring_path = "/api/readyz"
+
+  # The worker has an internal liveness probe and no public route.
+  worker_enabled       = true
+  worker_probe_enabled = true
+  worker_port          = 8080
+  worker_liveness_path = "/healthz"
+
+  # Run migrations before deployment and maintenance afterwards.
+  migration_enabled = true
+  job_enabled       = true
+
+  commands = {
+    web     = "npm ci --ignore-scripts && npm run build:web"
+    api     = "npm run start:api"
+    worker  = "npm run start:worker"
+    migrate = "npm run migrate"
+    job     = "npm run job"
+  }
+}
+
+# Optionally restrict database access to all private app egress IPs.
 # app_egress_ips = ["10.43.0.10"]
 # uptime_enabled = true
 # alert_emails   = ["ops@example.com"]

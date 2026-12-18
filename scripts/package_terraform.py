@@ -11,8 +11,9 @@ SOURCE = re.compile(
     r"(?:\.gitignore|\.terraform-version|LICENSE|NOTICE|VERSION|"
     r"modules/[a-z-]+/[\w-]+\.tf|"
     r"stacks/(?:shared|environment)/(?:[\w-]+\.tf|\.terraform\.lock\.hcl|tests/[\w-]+\.tftest\.hcl)|"
+    r"stacks/environment/examples/inputs\.tftest\.hcl|"
     r"environments/(?:(?:common|dev|prod)\.tfvars|(?:common|dev|prod)\.auto\.tfvars\.example|"
-    r"workload\.tfvars\.example|README(?:\.es)?\.md)|docs/wiki/[\w-]+\.md)"
+    r"(?:bootstrap|queue|web-api|workload)\.tfvars\.example|README(?:\.es)?\.md)|docs/wiki/[\w-]+\.md)"
 )
 
 
@@ -35,7 +36,9 @@ def package(revision="HEAD"):
             raise ValueError(f"Unexpected mode for {path}")
         entries[path] = subprocess.check_output(["git", "cat-file", "blob", oid], cwd=ROOT)
     for required in ("stacks/shared/main.tf", "stacks/environment/main.tf",
-                     "docs/wiki/Terraform.md", "environments/workload.tfvars.example", "LICENSE"):
+                     "docs/wiki/Terraform.md", "environments/workload.tfvars.example",
+                     "environments/bootstrap.tfvars.example", "environments/web-api.tfvars.example",
+                     "environments/queue.tfvars.example", "LICENSE"):
         if required not in entries:
             raise ValueError("Missing " + required)
     entries["README.md"] = (

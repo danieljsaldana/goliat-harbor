@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+# DigitalOcean's smallest App Platform instance size in the Dev example.
+[[allowlists]]
+targetRules = ["generic-api-key"]
+description = "Exact DigitalOcean API instance size in the sample and its website excerpt"
+condition = "AND"
+paths = ['''(^|/)(environments/dev\.tfvars|assets/model\.js)$''']
+regexes = ['''^apps-s-1vcpu-0\.5gb$''']

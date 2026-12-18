@@ -5,11 +5,27 @@ import unittest
 from unittest.mock import patch
 
 from scripts import harbor as cli
+from scripts.build_site import render_index
 from scripts.package_terraform import permitted
 from scripts.sync_wiki import render
 
 
 class TemplateTests(unittest.TestCase):
+    def test_offline_star_snapshot(self):
+        html = (cli.ROOT / "site/index.html").read_text(encoding="utf-8")
+        data = {"repository": "danieljsaldana/goliat-harbor", "stars": 1234, "checked_at": "2026-01-02T03:04:05Z"}
+        page = render_index(html, data)
+        self.assertEqual(page.count("<span data-star-count>1234</span>"), 2)
+        self.assertIn('data-star-checked="2026-01-02T03:04:05Z"', page)
+        self.assertIn('class="preview-note" hidden', page)
+        preview = render_index(html, {**data, "live": False})
+        self.assertNotIn('class="preview-note" hidden', preview)
+        self.assertIn('data-star-live="false"', preview)
+        for invalid in ({"stars": -1}, {"stars": True}, {"stars": "1"}, {"checked_at": "invalid"},
+                        {"repository": "other/repo"}):
+            with self.assertRaises(ValueError):
+                render_index(html, {**data, **invalid})
+
     def test_isolation(self):
         with patch.dict("os.environ", {"TF_WORKSPACE": "prod", "TF_CLI_ARGS": "-destroy",
                                        "DIGITALOCEAN_TOKEN": "fixture-only", "DOPPLER_TOKEN": "unused"}):
@@ -56,9 +72,13 @@ class TemplateTests(unittest.TestCase):
                 cli.reviewed("dev")
 
     def test_distribution_excludes_local_material(self):
-        for name in ("stacks/shared/.terraform.lock.hcl", "environments/dev.tfvars", "modules/network/main.tf"):
+        for name in ("stacks/shared/.terraform.lock.hcl", "environments/dev.tfvars", "modules/network/main.tf",
+                     "stacks/environment/examples/inputs.tftest.hcl", "environments/prod.auto.tfvars.example",
+                     "environments/bootstrap.tfvars.example", "environments/queue.tfvars.example",
+                     "environments/web-api.tfvars.example"):
             self.assertTrue(permitted(name))
         for name in ("site/index.html", "apps/marea/package.json", ".env", "environments/dev.auto.tfvars",
+                     "environments/web-api.tfvars", "environments/local.tfvars.example", "environments/prod.auto.tfvars",
                      "stacks/shared/terraform.tfstate", "stacks/environment/backend_override.tf",
                      ".harbor/prod.tfplan", "modules/registry/override.tf"):
             self.assertFalse(permitted(name), name)
