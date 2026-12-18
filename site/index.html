@@ -186,6 +186,7 @@
             <a class="btn" href="https://github.com/danieljsaldana/goliat-harbor/generate"><span data-en="Use template">Usar la plantilla</span><svg aria-hidden="true"><use href="#external"/></svg></a>
             <a class="btn outline" href="#start"><svg aria-hidden="true"><use href="#api"/></svg><span data-en="Configure Terraform">Configurar Terraform</span></a>
           </div>
+          <p class="preview-note" hidden data-en="Preview · The template and wiki require repository access.">Vista previa · La plantilla y la wiki requieren acceso al repositorio.</p>
           <div class="hero-links">
             <a class="link trial" href="#architecture"><svg aria-hidden="true"><use href="#network"/></svg><span data-en="Explore the diagram">Explorar el diagrama</span></a>
             <a class="link trial" href="#example"><svg aria-hidden="true"><use href="#play"/></svg><span data-en="Try Marea">Probar Marea</span></a>
@@ -394,6 +395,11 @@
             <a class="btn interactive" id="save" download="common.auto.tfvars"><svg aria-hidden="true"><use href="#save-file"/></svg><span data-en="Download .tfvars">Descargar .tfvars</span></a>
             <a class="link" id="guide" href="https://github.com/danieljsaldana/goliat-harbor/wiki/Despliegue-con-Terraform" data-path="Terraform"><span data-en="Terraform guide">Guía de Terraform</span><svg aria-hidden="true"><use href="#external"/></svg></a>
           </div>
+          <div class="env-files">
+            <span data-en="API and database sizes">Tamaños de API y bases de datos</span>
+            <a class="link" data-excerpt="dev" href="https://github.com/danieljsaldana/goliat-harbor/blob/main/environments/dev.tfvars"><svg aria-hidden="true"><use href="#file"/></svg>dev.tfvars</a>
+            <a class="link" data-excerpt="prod" href="https://github.com/danieljsaldana/goliat-harbor/blob/main/environments/prod.tfvars"><svg aria-hidden="true"><use href="#file"/></svg>prod.tfvars</a>
+          </div>
         </div>
         <div class="terminal">
           <div class="tabs interactive" role="group" aria-label="Pasos con Terraform" data-label="Terraform steps">
@@ -552,7 +558,8 @@
       <pre tabindex="0"><code id="excerpt-code"></code></pre>
     </div>
     <div class="excerpt-foot">
-      <span data-en="Excerpt from the template">Fragmento de la plantilla</span>
+      <span id="excerpt-label" data-en="Excerpt from the template">Fragmento de la plantilla</span>
+      <a class="link" id="save-env" hidden download><svg aria-hidden="true"><use href="#save-file"/></svg><span data-en="Download .tfvars">Descargar .tfvars</span></a>
       <a class="link" id="full-file" href="https://github.com/danieljsaldana/goliat-harbor"><span data-en="File on GitHub">Archivo en GitHub</span><svg aria-hidden="true"><use href="#external"/></svg></a>
     </div>
   </dialog>

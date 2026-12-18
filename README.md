@@ -1,10 +1,10 @@
 # Goliat Harbor
 
-**English** · [Español](README.es.md) · [Wiki](https://github.com/danieljsaldana/goliat-harbor/wiki) · [Website](site/) · [Terraform packages](https://github.com/danieljsaldana/goliat-harbor/actions/workflows/ci.yml) · [Sponsor](https://github.com/sponsors/danieljsaldana)
+**English** · [Español](README.es.md) · [Wiki](https://github.com/danieljsaldana/goliat-harbor/wiki) · [Website](https://danieljsaldana.github.io/goliat-harbor/) · [Terraform packages](https://github.com/danieljsaldana/goliat-harbor/actions/workflows/ci.yml) · [Sponsor](https://github.com/sponsors/danieljsaldana)
 
 **A Terraform template for DigitalOcean App Platform.** Build a shared registry and deploy your own static frontend, API, worker, migration and maintenance job. Each environment gets a separate project, VPC, managed PostgreSQL, Valkey and private Spaces bucket. Configure probes, source paths, commands and process roles in tfvars.
 
-[Use this template](https://github.com/danieljsaldana/goliat-harbor/generate) · [Deploy with plain Terraform](docs/wiki/Terraform.md) · [Bring your own application](environments/workload.tfvars.example)
+[Use this template](https://github.com/danieljsaldana/goliat-harbor/generate) · [Deploy with plain Terraform](docs/wiki/Terraform.md) · [Dev, Prod and application examples](environments/README.md)
 
 ![Goliat Harbor architecture with a shared registry and separate Dev and Prod environments](site/assets/social-card-en.png)
 

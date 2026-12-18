@@ -1,10 +1,10 @@
 # Goliat Harbor
 
-[English](README.md) · **Español** · [Wiki](https://github.com/danieljsaldana/goliat-harbor/wiki) · [Web](site/) · [Paquetes Terraform](https://github.com/danieljsaldana/goliat-harbor/actions/workflows/ci.yml) · [Patrocinar](https://github.com/sponsors/danieljsaldana)
+[English](README.md) · **Español** · [Wiki](https://github.com/danieljsaldana/goliat-harbor/wiki) · [Web](https://danieljsaldana.github.io/goliat-harbor/) · [Paquetes Terraform](https://github.com/danieljsaldana/goliat-harbor/actions/workflows/ci.yml) · [Patrocinar](https://github.com/sponsors/danieljsaldana)
 
 **Una plantilla Terraform para DigitalOcean App Platform.** Crea un registro compartido y despliega tu propia web estática, API, worker, migración y tarea de mantenimiento. Cada entorno tiene su propio proyecto, VPC, PostgreSQL, Valkey y bucket privado en Spaces. Configura sondas, rutas, comandos y procesos desde los archivos tfvars.
 
-[Usar la plantilla](https://github.com/danieljsaldana/goliat-harbor/generate) · [Desplegar directamente con Terraform](docs/wiki/Despliegue-con-Terraform.md) · [Configurar tu aplicación](environments/workload.tfvars.example)
+[Usar la plantilla](https://github.com/danieljsaldana/goliat-harbor/generate) · [Desplegar directamente con Terraform](docs/wiki/Despliegue-con-Terraform.md) · [Ejemplos de Dev, Prod y aplicaciones](environments/README.es.md)
 
 ![Arquitectura de Goliat Harbor con registro compartido y entornos Dev y Prod independientes](site/assets/social-card.png)
 

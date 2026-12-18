@@ -13,6 +13,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    permissions:
+      contents: read
+      pages: read
     if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || github.event.repository.private == false)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -33,7 +36,7 @@ jobs:
           set -euo pipefail
           if gh api "repos/$GITHUB_REPOSITORY" | jq -e --arg repo "$GITHUB_REPOSITORY" '
             select(.full_name == $repo and (.stargazers_count | type == "number" and . >= 0 and . == floor))
-            | {repository: .full_name, stars: .stargazers_count, checked_at: (now | todateiso8601)}
+            | {repository: .full_name, stars: .stargazers_count, live: (.private == false), checked_at: (now | todateiso8601)}
           ' > "$RUNNER_TEMP/github.json"; then
             mv "$RUNNER_TEMP/github.json" site/assets/github.json
           else
@@ -47,15 +50,15 @@ jobs:
           path: dist/
           retention-days: 7
           if-no-files-found: error
-      - if: github.event.repository.private == false && vars.ENABLE_GITHUB_PAGES == 'true'
+      - if: vars.ENABLE_GITHUB_PAGES == 'true' && (github.event.repository.private == false || github.repository == 'danieljsaldana/goliat-harbor')
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
-      - if: github.event.repository.private == false && vars.ENABLE_GITHUB_PAGES == 'true'
+      - if: vars.ENABLE_GITHUB_PAGES == 'true' && (github.event.repository.private == false || github.repository == 'danieljsaldana/goliat-harbor')
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist
   deploy:
     needs: build
-    if: github.event.repository.private == false && vars.ENABLE_GITHUB_PAGES == 'true'
+    if: vars.ENABLE_GITHUB_PAGES == 'true' && (github.event.repository.private == false || github.repository == 'danieljsaldana/goliat-harbor')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

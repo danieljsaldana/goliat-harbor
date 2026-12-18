@@ -4,14 +4,34 @@
 
 La [raíz compartida](../stacks/shared/) gestiona el registro de contenedores del equipo. Cada [entorno](../stacks/environment/) tiene su propio proyecto, VPC, clústeres PostgreSQL y Valkey, bucket privado y aplicación de App Platform. El ejemplo utiliza la misma rama en ambos entornos. Selecciona una rama protegida para cada web estática y revisa también la etiqueta de la imagen de DOCR.
 
-| Archivo | Función |
-| --- | --- |
-| [common.tfvars](common.tfvars) | Valores de ejemplo de la plantilla |
-| [common.auto.tfvars.example](common.auto.tfvars.example) | Identidad local que genera `./harbor init` |
-| [dev.tfvars](dev.tfvars) y [prod.tfvars](prod.tfvars) | Capacidad, rama y red de cada entorno |
-| [dev.auto.tfvars.example](dev.auto.tfvars.example) y [prod.auto.tfvars.example](prod.auto.tfvars.example) | Activación local y monitorización opcional tras la preparación inicial |
+## Qué archivo editar
 
-Harbor carga los archivos correspondientes en ese orden. Al volver a asignar un objeto se sustituye entero, incluidos sus valores opcionales. Mantén sincronizados los dos contratos `common.tf`. La CLI usa el espacio de trabajo predeterminado para el registro y los espacios `dev` y `prod` para los entornos. Para compartir el estado utiliza un backend cifrado con control de acceso, bloqueo y soporte para espacios de trabajo. El estado y los planes guardados pueden incluir las credenciales de las bases de datos aunque las salidas las omitan.
+| Configuración | Dev | Prod |
+| --- | --- | --- |
+| Red, rama y capacidad | [dev.tfvars](dev.tfvars) | [prod.tfvars](prod.tfvars) |
+| VPC | `10.42.0.0/20` | `10.43.0.0/20` |
+| API | 1 × 0,5 GB | 2 × 1 GB |
+| PostgreSQL 18 | 1 × 1 GB | 2 × 4 GB |
+| Valkey 8 | 1 × 1 GB | 1 × 1 GB |
+| Worker y tareas, por proceso activo | 0,5 GB | 0,5 GB |
+
+Los tamaños y los nodos se eligen en cada entorno. Las versiones de los motores se fijan en [storage](../modules/storage/main.tf). La región, el registro, el repositorio de GitHub, la carpeta de la web y la imagen se comparten en [common.auto.tfvars.example](common.auto.tfvars.example). Copia ese archivo como `common.auto.tfvars` o usa `./harbor init`.
+
+## Elige un ejemplo de aplicación
+
+| Ejemplo | Procesos y sondas |
+| --- | --- |
+| [Primer arranque](bootstrap.tfvars.example) | Web provisional sin imagen. Es el comportamiento por defecto si aún no has creado el archivo de activación. |
+| Marea en [Dev](dev.auto.tfvars.example) o [Prod](prod.auto.tfvars.example) | Web, API en 8080, worker con sonda HTTP, migración previa y tarea posterior. |
+| [Web y API](web-api.tfvars.example) | API en 8080 con `/api/live` y `/api/ready`. Sin worker, migración ni tarea posterior. |
+| [Pedidos](workload.tfvars.example) | API en 9000 bajo `/v1`, worker con sonda en 9100 y migración previa. |
+| [Catálogo con cola](queue.tfvars.example) | Worker sin servidor HTTP y precarga de caché después de desplegar. Uptime comprueba la API sin enviar correos. Revisa su coste antes de usarlo. |
+
+**Todos mantienen PostgreSQL, Valkey y Spaces**, incluso en el primer arranque. Los tres últimos ejemplos requieren tu código y tu imagen. Marea necesita el worker y la migración para generar informes. Guarda las credenciales de conexión en [Doppler](../docs/wiki/Seguridad.md).
+
+Los archivos `.example` quedan inactivos hasta que los copies. Una vez preparado el entorno, elige **un solo** ejemplo de activación, cópialo como `dev.auto.tfvars` o `prod.auto.tfvars` y sustituye `image_tag`. Para probar los ejemplos sin credenciales desde el repositorio completo, ejecuta `./harbor check infra`.
+
+En Dev, la CLI carga [common.tfvars](common.tfvars), `common.auto.tfvars`, [dev.tfvars](dev.tfvars) y, si existe, `dev.auto.tfvars`, en ese orden. Al volver a asignar un objeto se sustituye entero, incluidos sus valores opcionales. Mantén sincronizados los dos contratos `common.tf`. La CLI usa el espacio de trabajo predeterminado para el registro y los espacios `dev` y `prod` para los entornos. Para compartir el estado utiliza un backend cifrado con control de acceso, bloqueo y soporte para espacios de trabajo. El estado y los planes guardados pueden incluir las credenciales de las bases de datos aunque las salidas las omitan.
 
 ## Cómo adaptar la plantilla
 

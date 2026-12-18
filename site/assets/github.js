@@ -60,7 +60,7 @@
   });
   const published = location.origin === 'https://danieljsaldana.github.io' &&
     ['/goliat-harbor/', '/goliat-harbor/index.html'].includes(location.pathname);
-  if (!published) return snapshot;
+  if (!published || header?.dataset.starLive === 'false') return snapshot;
 
   const key = 'goliat:github-stars:' + repository;
   let nextCheck = 0, pending = false;

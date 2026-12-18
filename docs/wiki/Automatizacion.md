@@ -6,7 +6,7 @@
 | --- | --- |
 | Validate product | Comprueba los dos stacks, la CLI, la web, la aplicación y los contenedores. El artefacto `terraform-template` incluye el ZIP independiente y la suma SHA-256. |
 | Security | Audita paquetes, valida workflows con actionlint y busca secretos con Gitleaks. CodeQL se ejecuta en repositorios públicos o con `ENABLE_CODEQL=true` si está disponible. |
-| Product website | Empaqueta la vista previa privada `harbor-website`. Para publicar hacen falta un repositorio público, Pages configurado con Actions y `ENABLE_GITHUB_PAGES=true`. Cada compilación de Harbor incluye la cifra de estrellas y la fecha de consulta para verla sin conexión. La web pública se regenera a diario y consulta GitHub al volver del enlace para dar una estrella. |
+| Product website | Empaqueta la vista previa privada `harbor-website`. Requiere Pages con Actions y `ENABLE_GITHUB_PAGES=true`. Solo el proyecto original de Harbor admite además publicar `dist/` desde un repositorio privado. La web es pública. El código, los paquetes y la wiki conservan sus permisos de GitHub. Con el repositorio privado, la cifra de estrellas se actualiza al compilar. Con el repositorio público se añade una compilación diaria y la web oficial consulta el contador en GitHub. |
 | Synchronize wiki | Publica `docs/wiki` desde main. Al crear un repositorio nuevo, guarda la primera página y configura `SYNC_WIKI=true`. Edita las páginas gestionadas en el repositorio. |
 | Prepare draft release | Permite verificar `VERSION` y generar un borrador con código, web, Terraform y sumas de comprobación. |
 

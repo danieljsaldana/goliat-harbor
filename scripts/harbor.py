@@ -222,6 +222,29 @@ def verify(target):
             print(result.status, path)
 
 
+def check_examples():
+    # Both workspaces use the same initialized environment root. Only test
+    # shipped inputs, never the operator's .auto.tfvars or live backend.
+    for target in ENVIRONMENTS:
+        env = terraform_env("dev", check=True)
+        env["TF_WORKSPACE"] = target
+        base = ["common.tfvars", f"{target}.tfvars"]
+        for profile, override in (
+            ("bootstrap", None),
+            ("bootstrap", "common.auto.tfvars.example"),
+            ("bootstrap", "bootstrap.tfvars.example"),
+            ("marea", f"{target}.auto.tfvars.example"),
+            ("web-api", "web-api.tfvars.example"),
+            ("workload", "workload.tfvars.example"),
+            ("queue", "queue.tfvars.example"),
+        ):
+            files = base + ([override] if override else [])
+            print(f"Testing {target}: " + " + ".join(files), flush=True)
+            run("terraform", "test", "-no-color", "-test-directory=examples",
+                "-filter=examples/inputs.tftest.hcl", f"-var=profile={profile}",
+                *(f"-var-file={CONFIG / name}" for name in files), cwd=stack_path(target), env=env)
+
+
 def check_infra():
     env = local_env()
     for folder in ("environments", "stacks", "modules"):
@@ -233,6 +256,7 @@ def check_infra():
         if target == "dev":
             test_env["TF_WORKSPACE"] = "dev"
         run("terraform", "test", "-no-color", cwd=stack_path(target), env=test_env)
+    check_examples()
 
 
 def check_app(demo=False):

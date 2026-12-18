@@ -74,13 +74,14 @@ test('the platform overview uses the project networks and sizing defaults', () =
 
 test('each module opens an offline excerpt matching its Terraform file', () => {
   const modules = [...html.matchAll(/data-excerpt="(\w+)"/g)].map(([, key]) => key);
-  assert.deepEqual(modules.sort(), ['monitoring', 'network', 'registry', 'storage', 'workload']);
+  assert.deepEqual(modules.sort(), ['dev', 'monitoring', 'network', 'prod', 'registry', 'storage', 'workload']);
   const normalize = code => code.replace(/^[ \t]+/gm, '').replaceAll('\r', '');
-  for (const key of [...modules, 'dev', 'prod']) {
+  for (const key of modules) {
     const { path, code } = excerpts[key];
     assert.ok(code.trim().length > 50);
     const source = readFileSync(new URL(path, root), 'utf8');
-    assert.ok(normalize(source).includes(normalize(code)), path);
+    if (key === 'dev' || key === 'prod') assert.equal(code + '\n', source, path);
+    else assert.ok(normalize(source).includes(normalize(code)), path);
   }
   for (const [, path] of html.matchAll(/(?:wiki\/|data-path=")([\w-]+)"/g)) {
     assert.ok(statSync(new URL('docs/wiki/' + path + '.md', root)).isFile());

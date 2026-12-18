@@ -26,7 +26,7 @@ async function render({ url = published, snapshot, response, cache = new Map(), 
   }));
   const document = {
     documentElement: { lang: 'es' },
-    querySelector: () => embedded && { dataset: { starChecked: embedded.checked_at } },
+    querySelector: () => embedded && { dataset: { starChecked: embedded.checked_at, starLive: String(embedded.live) } },
     querySelectorAll: selector => selector === '[data-star-count]' ? counts : [],
     addEventListener: on
   };
@@ -51,6 +51,13 @@ async function render({ url = published, snapshot, response, cache = new Map(), 
   assert.equal(counts[0].textContent, counts[1].textContent);
   return { stars: counts[0].textContent || null, calls, counts, links, listeners, document };
 }
+
+test('Pages builds from private source only use the packaged count', async () => {
+  const snapshot = { ...fallback(2), live: false };
+  const page = await render({ embedded: snapshot, snapshot, response: metadata(3) });
+  assert.equal(page.stars, '2');
+  assert.deepEqual(page.calls.map(c => c.target), ['assets/github.json']);
+});
 
 test('local and private previews use only same-origin snapshots, including zero', async () => {
   for (const url of [

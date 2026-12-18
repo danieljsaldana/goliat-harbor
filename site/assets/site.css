@@ -103,6 +103,7 @@ footer .sponsor:hover { color: #a00b53; border-color: #efa8cc; background: #fff5
 .hero::before, .manual::before { content: ""; position: absolute; inset: 0; background: url("contours.svg") right bottom / auto 100% no-repeat; z-index: -1; pointer-events: none; mask-image: linear-gradient(110deg, transparent 31%, #000 68%) }
 .hero .pair { padding-block: clamp(48px, 4.5vw, 76px); min-height: min(800px, 90svh) }
 .intro { padding-bottom: 8px }
+.preview-note { margin: -5px 0 16px; font-size: .86rem }
 .eyebrow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 26px }
 .eyebrow .kicker { margin: 0 }
 .eyebrow small { font: 600 .7rem var(--mono); color: #2154a0; border: 1px solid #b9d8fa; background: #eaf5ff; padding: 5px 8px; border-radius: 6px }
@@ -264,6 +265,9 @@ h1 em { font-style: normal; color: var(--blue) }
 }
 
 /* Local configuration */
+.env-files { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 21px; padding-top: 16px; border-top: 1px solid var(--line); font-size: .86rem; font-weight: 600 }
+.env-files > span { flex-basis: 100%; color: var(--body) }
+.env-files .link { font: 600 .84rem/1.5 var(--mono); min-height: 32px }
 .wash { background: var(--mist); border-block: 1px solid #e6eff9 }
 .fields { margin-top: 24px; display: grid; gap: 14px; grid-template-columns: minmax(0,2fr) minmax(128px,1fr) }
 .fields label { display: grid; gap: 6px; font-size: .85rem; font-weight: 600 }
@@ -302,6 +306,7 @@ dialog::backdrop { background: #04152caf; backdrop-filter: blur(4px) }
 .editor { background: var(--deep); color: #cfebff; padding: 0 28px 22px }
 .editor .filename { justify-content: start; padding: 17px 0 14px; margin-bottom: 14px; border-bottom: 1px solid #305070 }
 .editor pre { min-height: 0; font-size: .86rem; line-height: 1.65 }
+#excerpt:has(#save-env:not([hidden])) pre { white-space: pre-wrap; overflow-wrap: anywhere }
 .excerpt-foot { color: var(--body); font-size: .9rem; flex-wrap: wrap; padding-block: 18px }
 
 /* Marea walkthrough */

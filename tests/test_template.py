@@ -17,6 +17,10 @@ class TemplateTests(unittest.TestCase):
         page = render_index(html, data)
         self.assertEqual(page.count("<span data-star-count>1234</span>"), 2)
         self.assertIn('data-star-checked="2026-01-02T03:04:05Z"', page)
+        self.assertIn('class="preview-note" hidden', page)
+        preview = render_index(html, {**data, "live": False})
+        self.assertNotIn('class="preview-note" hidden', preview)
+        self.assertIn('data-star-live="false"', preview)
         for invalid in ({"stars": -1}, {"stars": True}, {"stars": "1"}, {"checked_at": "invalid"},
                         {"repository": "other/repo"}):
             with self.assertRaises(ValueError):
@@ -68,9 +72,13 @@ class TemplateTests(unittest.TestCase):
                 cli.reviewed("dev")
 
     def test_distribution_excludes_local_material(self):
-        for name in ("stacks/shared/.terraform.lock.hcl", "environments/dev.tfvars", "modules/network/main.tf"):
+        for name in ("stacks/shared/.terraform.lock.hcl", "environments/dev.tfvars", "modules/network/main.tf",
+                     "stacks/environment/examples/inputs.tftest.hcl", "environments/prod.auto.tfvars.example",
+                     "environments/bootstrap.tfvars.example", "environments/queue.tfvars.example",
+                     "environments/web-api.tfvars.example"):
             self.assertTrue(permitted(name))
         for name in ("site/index.html", "apps/marea/package.json", ".env", "environments/dev.auto.tfvars",
+                     "environments/web-api.tfvars", "environments/local.tfvars.example", "environments/prod.auto.tfvars",
                      "stacks/shared/terraform.tfstate", "stacks/environment/backend_override.tf",
                      ".harbor/prod.tfplan", "modules/registry/override.tf"):
             self.assertFalse(permitted(name), name)

@@ -202,13 +202,23 @@
   // With scripts disabled the links still open the source on GitHub.
   const dialog = $('#excerpt');
   if (dialog.showModal) {
-    for (const link of all('.module[data-excerpt], #source')) {
+    for (const link of all('[data-excerpt], #source')) {
       if (link.dataset.excerpt) link.setAttribute('aria-haspopup', 'dialog');
       link.addEventListener('click', event => {
         if (!link.dataset.excerpt || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        const excerpt = excerpts[link.dataset.excerpt];
-        $('#excerpt-title').textContent = link.querySelector('h3')?.textContent ?? $('#component').textContent;
+        const key = link.dataset.excerpt;
+        const excerpt = excerpts[key];
+        const isEnv = key === 'dev' || key === 'prod';
+        $('#excerpt-title').textContent = isEnv ? t(environments[key].kind) :
+          link.querySelector('h3')?.textContent ?? $('#component').textContent;
+        const save = $('#save-env');
+        save.hidden = !isEnv;
+        $('#excerpt-label').hidden = isEnv;
+        if (isEnv) {
+          save.download = key + '.tfvars';
+          save.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(excerpt.code + '\n');
+        }
         $('#excerpt-path').textContent = excerpt.path;
         $('#full-file').href = repository + '/blob/main/' + excerpt.path;
         highlight($('#excerpt-code'), excerpt.code);

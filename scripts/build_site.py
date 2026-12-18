@@ -17,6 +17,9 @@ def render_index(html, snapshot):
             type(stars) is not int or not 0 <= stars <= 2**53 - 1):
         raise ValueError("Invalid repository star count")
     datetime.strptime(checked, "%Y-%m-%dT%H:%M:%SZ")
+    if snapshot.get("live") is False:
+        html = html.replace('class="preview-note" hidden', 'class="preview-note"')
+        html = html.replace("data-star-checked=", 'data-star-live="false" data-star-checked=')
     html = re.sub(r'data-star-checked="[^"]+"', f'data-star-checked="{checked}"', html)
     return re.sub(r"<span data-star-count>[0-9]+</span>", f"<span data-star-count>{stars}</span>", html)
 
