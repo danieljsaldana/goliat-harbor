@@ -1,0 +1,7 @@
+# First deployment only. Use with common settings and dev.tfvars or prod.tfvars.
+# The placeholder site creates the App Platform identity for Doppler.
+# PostgreSQL 18, Valkey 8 and private Spaces storage are already billable.
+bootstrap = true
+
+# Omit image_tag. After Doppler sync and image publication, replace this
+# override with an activation example and keep it for subsequent plans.

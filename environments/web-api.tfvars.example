@@ -1,0 +1,24 @@
+# Activate your own static web and API after bootstrap, image publication and Doppler sync.
+# Set source_dir and image_name in common.auto.tfvars. Adapt the commands and tag.
+# PostgreSQL 18, Valkey 8 and private Spaces storage remain provisioned.
+bootstrap = false
+image_tag = "sha-0123456789ab"
+
+workload = {
+  output_dir      = "dist"
+  api_port        = 8080
+  api_prefix      = "/api"
+  readiness_path  = "/api/ready"
+  liveness_path   = "/api/live"
+  monitoring_path = "/api/ready"
+
+  worker_enabled       = false
+  worker_probe_enabled = false
+  migration_enabled    = false
+  job_enabled          = false
+
+  commands = {
+    web = "npm ci && npm run build"
+    api = "npm start"
+  }
+}

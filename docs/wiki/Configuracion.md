@@ -15,7 +15,9 @@ common = {
 }
 ```
 
-El objeto `environment` contiene la rama, la red, los tamaños y nodos de las bases y las réplicas de la API. Dev y Prod tienen archivos independientes. Los valores iniciales son `10.42.0.0/20` y `10.43.0.0/20` y la rama main. Elige rangos libres en tu equipo y protege la rama de la web. Al reasignar un objeto sustituyes el anterior entero. Revisa los tamaños iniciales en `stacks/environment/variables.tf`.
+El objeto `environment` contiene la rama, la red, los tamaños y nodos de las bases y las réplicas de la API. Dev y Prod tienen archivos independientes. Los valores iniciales son `10.42.0.0/20` y `10.43.0.0/20` y la rama main. Elige rangos libres en tu equipo y protege la rama de la web. Al reasignar un objeto sustituyes el anterior entero. Consulta los tamaños en `environments/dev.tfvars` y `environments/prod.tfvars`. El módulo `modules/storage` fija PostgreSQL 18 y Valkey 8.
+
+La [guía de ejemplos](https://github.com/danieljsaldana/goliat-harbor/blob/main/environments/README.es.md) compara el primer arranque, Marea, una web con API, un servicio de pedidos y un catálogo con cola. En el primer arranque se aprovisionan los servicios de datos. Para activar una aplicación elige un único perfil y sustituye la etiqueta de imagen.
 
 Después de [crear el entorno](Despliegue-con-Terraform.md), adapta `environments/workload.tfvars.example` como `environments/dev.auto.tfvars`. Compila en `build/public`, expone la API en el puerto 9000 con prefijo `/v1`, configura una sonda del worker en el 9100, conserva la migración y desactiva la tarea posterior. Cambia `commands` según tu imagen. Puedes activar cada componente por separado.
 
