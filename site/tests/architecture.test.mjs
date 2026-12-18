@@ -107,7 +107,8 @@ test('architecture preview, referral links and funding destinations are complete
   assert.match(doppler, /src="assets\/doppler\.svg"/);
   assert.doesNotMatch(read('site/assets/doppler.svg'), /<script|<foreignObject|<image|(?:href|src)="https?:/i);
   assert.match(read('.github/FUNDING.yml'), /github: \[danieljsaldana\]/);
-  assert.ok(html.includes('https://github.com/sponsors/danieljsaldana'));
+  const sponsor = html.match(/<a\s+[^>]*\bclass="sponsor"[^>]*>/)?.[0];
+  assert.equal(sponsor?.match(/\shref="([^"]+)"/)?.[1], 'https://github.com/sponsors/danieljsaldana');
   assert.equal(html.match(/data-star-count/g).length, 2);
 });
 
