@@ -90,7 +90,7 @@ test('each VPC contains the managed databases, while Spaces stays outside', () =
   }
 });
 
-test('architecture preview, referral badge and funding destinations are complete', () => {
+test('architecture preview, referral links and funding destinations are complete', () => {
   const svg = read('site/assets/architecture.svg');
   for (const node of topology('overview', 'both', 'es').nodes) assert.ok(svg.includes(node.title));
   for (const [, ref] of svg.matchAll(/href="#([^"]+)"/g)) assert.ok(svg.includes('id="' + ref + '"'));
@@ -100,6 +100,12 @@ test('architecture preview, referral badge and funding destinations are complete
   assert.doesNotMatch(badge, /<script|<foreignObject|<image|(?:href|src)="https?:/i);
   assert.match(html, /srcset="assets\/digitalocean-badge\.svg 1x"/);
   assert.match(html, /refcode=79a1c965880f&amp;utm_campaign=Referral_Invite&amp;utm_medium=Referral_Program&amp;utm_source=badge/);
+  assert.match(html, /data-en="Referral links">Enlaces de referido</);
+  const doppler = html.match(/<a [^>]*href="https:\/\/doppler\.com\/join\?invite=6800CCBF"[^>]*>[\s\S]*?<\/a>/)?.[0];
+  assert.ok(doppler);
+  assert.match(doppler, /target="_blank" rel="sponsored noopener noreferrer"/);
+  assert.match(doppler, /src="assets\/doppler\.svg"/);
+  assert.doesNotMatch(read('site/assets/doppler.svg'), /<script|<foreignObject|<image|(?:href|src)="https?:/i);
   assert.match(read('.github/FUNDING.yml'), /github: \[danieljsaldana\]/);
   assert.ok(html.includes('https://github.com/sponsors/danieljsaldana'));
   assert.equal(html.match(/data-star-count/g).length, 2);
