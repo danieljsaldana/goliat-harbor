@@ -5,11 +5,14 @@
   const [registry, migration, platform, secrets, maintenance, probes] = maps.release.nodes;
   const resource = (icon, title, description, source) => ({ icon, title, description, source });
 
-  function topology(view, scope, language) {
+  function topology(view, scope, language, compact = false) {
     const t = (es, en) => language === 'en' ? en : es;
     const pair = values => t(...values);
     const targets = scope === 'both' ? ['dev', 'prod'] : [scope];
-    const width = targets.length * 472 + 16;
+    const stacked = compact && targets.length === 2;
+    const shared = view === 'overview' || view === 'release';
+    const offset = stacked ? (shared ? 506 : 576) : 0;
+    const width = stacked ? 488 : targets.length * 472 + 16;
     const nodes = [], areas = [], edges = [];
     const items = {
       registry, web, api, worker, cache, database, bucket, migration, platform, secrets, maintenance,
@@ -47,7 +50,6 @@
         'The database holds requests and the status of each report. The worker claims its next job here.'
       ], 'apps/marea')
     };
-    const shared = view === 'overview' || view === 'release';
     function add(env, key, x, y, w, h, subtitle, access, vertical = false) {
       const item = items[key];
       const node = {
@@ -66,9 +68,14 @@
     // Routes end at the edges of the cards. Offsets keep branches distinct.
     function down(a, b, type, split, start = 0, end = 0) {
       const x = a.x + a.w / 2 + start, dx = b.x + b.w / 2 + end;
-      const y = a.y + a.h, junction = split ?? Math.round((y + b.y) / 2);
-      const path = x === dx ? 'M' + x + ' ' + y + 'V' + b.y :
-        'M' + x + ' ' + y + 'V' + junction + 'H' + dx + 'V' + b.y;
+      const y = a.y + a.h;
+      const shift = b.env === 'prod' ? offset : 0;
+      const junction = split + shift;
+      // The registry reaches the lower lane around the outside of the upper one.
+      let path = 'M' + x + ' ' + y;
+      if (shift && a === root) path += 'V' + split + 'H8V' + junction + 'H' + dx;
+      else if (x !== dx) path += 'V' + junction + 'H' + dx;
+      path += 'V' + b.y;
       edges.push({ from: a.id, to: b.id, type, path });
     }
     function across(a, b, type) {
@@ -78,14 +85,15 @@
     }
 
     targets.forEach((env, index) => {
-      const left = index * 472 + 16;
+      const left = (stacked ? 0 : index * 472) + 16;
+      const dy = index * offset;
       const prod = env === 'prod';
       const range = prod ? '10.43.0.0/20' : '10.42.0.0/20';
       const replicas = prod ? '2' : '1';
       const lane = (key, x, y, w, sub, access, vertical = false) =>
-        add(env, key, x + left, y, w, vertical ? 78 : 64, sub, access, vertical);
+        add(env, key, x + left, y + dy, w, vertical ? 78 : 64, sub, access, vertical);
       const area = (x, y, w, h, label, note, kind) =>
-        areas.push({ x: x + left, y, w, h, label, note, kind });
+        areas.push({ x: x + left, y: y + dy, w, h, label, note, kind });
       const top = shared ? 114 : 16;
       area(0, top, 456, 574 - top, prod ? t('PROD · Producción', 'PROD · Production') : t('DEV · Desarrollo', 'DEV · Development'),
         'fra1', env);
@@ -154,7 +162,7 @@
         down(queue, process, 'private');
         across(process, files, 'private');
         edges.push({ from: service.id, to: files.id, type: 'private',
-          path: 'M' + (left + 228) + ' 238V396H' + (left + 343) + 'V459' });
+          path: 'M' + (left + 228) + ' ' + (dy + 238) + 'V' + (dy + 396) + 'H' + (left + 343) + 'V' + (dy + 459) });
       }
       if (view === 'release') {
         const prepare = lane('bootstrap', 16, 166, 157, 'Terraform', internal);
@@ -173,7 +181,7 @@
         down(app, uptime, 'traffic', 449, 40);
       }
     });
-    return { width, height: 592, nodes, edges, areas };
+    return { width, height: 592 + offset, stacked, nodes, edges, areas };
   }
   globalThis.harbor.topology = topology;
 })();

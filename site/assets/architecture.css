@@ -31,9 +31,15 @@
 #viewport.dragging, #viewport.dragging g { cursor: grabbing }
 :root:not(.js) .atlas-layout { grid-template-columns: minmax(0,1fr) }
 #blueprint g { cursor: pointer; outline: none }
-#blueprint g:hover > rect:first-child, #blueprint g:focus-visible > rect:first-child { stroke: #0059e8; stroke-width: 2.5 }
-#blueprint g:focus-visible > rect:first-child { stroke: #ed8015; stroke-width: 4 }
-#blueprint g:hover { filter: drop-shadow(0 3px 4px #16437321) }
+#blueprint svg > path { transition: opacity .16s, stroke-width .16s; pointer-events: none }
+#blueprint [data-tracing] > path { opacity: .16 }
+#blueprint [data-tracing] > path[data-traced] { opacity: 1; stroke-width: 2.8 }
+#blueprint [data-point] > rect:first-child { transition: fill .16s, stroke .16s }
+#blueprint [data-neighbor]:not([aria-pressed=true]) > rect:first-child { stroke: #3282e3; fill: #edf6ff }
+#blueprint [data-origin]:not([aria-pressed=true]) > rect:first-child { stroke: #004ec8; fill: #d3e6ff }
+#blueprint [data-point]:focus-visible > rect:first-child { stroke: #ed8015; stroke-width: 4 }
+#pan-tip { display: none; text-align: center; padding: 9px 10px; font-size: .79rem; color: #295b91; background: #eaf3ff }
+#pan-tip span:first-child { margin-right: 5px }
 #blueprint text { user-select: none }
 .inspector { padding: clamp(20px, 2vw, 32px); border-left: 1px solid var(--line) }
 .zone { background: #e8f2ff; color: #064daa; font-size: .68rem; font-weight: 700; text-transform: uppercase; border-radius: 6px; padding: 5px 9px; letter-spacing: .08em }
@@ -62,6 +68,7 @@
   .atlas-toolbar { gap: 10px 14px; padding: 14px }
   .scopes button { padding-inline: 11px }
   .atlas-layout { grid-template-columns: minmax(0,1fr) }
+  #pan-tip { display: block }
   .inspector { border: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 8px 26px; align-items: start; justify-items: start }
   .inspector dl { margin: 0; grid-column: 2; grid-row: 1/5; border-top: 0 }
   .inspector h3, .inspector dt:first-child { margin: 0 }

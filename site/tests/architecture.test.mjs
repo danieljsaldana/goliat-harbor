@@ -78,3 +78,28 @@ test('architecture preview, referral badge and funding destinations are complete
   assert.ok(html.includes('https://github.com/sponsors/danieljsaldana'));
   assert.equal(html.match(/data-star-count/g).length, 2);
 });
+
+test('small screens stack both complete lanes and retain each connection', () => {
+  for (const view of views) {
+    const wide = topology(view, 'both', 'es');
+    const small = topology(view, 'both', 'es', true);
+    assert.equal(small.width, topology(view, 'dev', 'es').width);
+    assert.ok(small.height > wide.height);
+    const [dev, prod] = small.areas.filter(area => area.kind !== 'vpc');
+    assert.ok(dev.y + dev.h < prod.y);
+    assert.deepEqual(small.nodes.map(n => n.id), wide.nodes.map(n => n.id));
+    assert.deepEqual(small.edges.map(e => [e.from, e.to]), wide.edges.map(e => [e.from, e.to]));
+    for (const node of small.nodes) {
+      const area = node.env === 'dev' ? dev : prod;
+      if (node.env === 'shared') continue;
+      assert.ok(node.x >= area.x && node.x + node.w <= area.x + area.w, node.id);
+      assert.ok(node.y >= area.y && node.y + node.h <= area.y + area.h, node.id);
+    }
+    for (const edge of small.edges) {
+      assert.doesNotMatch(edge.path, /undefined|NaN/);
+      const target = small.nodes.find(n => n.id === edge.to);
+      if (edge.path.includes('V')) assert.ok(edge.path.endsWith('V' + target.y), edge.path);
+      else assert.ok(edge.path.includes(' ' + (target.y + target.h / 2) + 'H'));
+    }
+  }
+});

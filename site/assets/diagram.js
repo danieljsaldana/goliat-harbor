@@ -11,9 +11,9 @@
   const host = $('blueprint');
   const t = (es, en) => root.lang === 'en' ? en : es;
   const keys = [...perspective.options].map(option => option.value);
-  const narrow = matchMedia('(max-width: 700px)').matches;
+  const narrow = matchMedia('(max-width: 700px)');
   const filter = uri.searchParams.get('scope');
-  let scope = ['both', 'dev', 'prod'].includes(filter) ? filter : narrow ? 'dev' : 'both';
+  let scope = ['both', 'dev', 'prod'].includes(filter) ? filter : narrow.matches ? 'dev' : 'both';
   let zoom = 1;
   let graph, svg, selected;
   if (keys.includes(uri.searchParams.get('map'))) perspective.value = uri.searchParams.get('map');
@@ -81,6 +81,15 @@
     const textY = vertical ? cy + 25 : cy + (subtitle ? -1 : 5);
     const name = label(g, textX, textY, title, vertical ? 14 : w < 180 ? 14.5 : 16, '#102c4a', 700, anchor);
     const caption = subtitle && label(g, textX, textY + 19, subtitle, 12.5, '#465f78', 500, anchor);
+    // Preview only the path. Selection, details and share URL change on activation.
+    g.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') trace(n.id);
+    });
+    g.addEventListener('pointerleave', () => trace(svg.querySelector('g:focus-visible')?.dataset.point));
+    g.addEventListener('focus', () => {
+      if (g.matches(':focus-visible')) trace(n.id);
+    });
+    g.addEventListener('blur', () => trace());
     const activate = () => select(n.id);
     g.addEventListener('click', activate);
     g.addEventListener('keydown', event => {
@@ -102,6 +111,20 @@
   }
 
   let updateCards = [], paths = [];
+  function trace(id) {
+    const neighbors = new Set();
+    graph.edges.forEach(({ from, to }, index) => {
+      const match = id === from || id === to;
+      if (match) neighbors.add(id === from ? to : from);
+      paths[index].toggleAttribute('data-traced', match);
+    });
+    svg.toggleAttribute('data-tracing', Boolean(id));
+    for (const card of svg.querySelectorAll('[data-point]')) {
+      card.toggleAttribute('data-neighbor', neighbors.has(card.dataset.point));
+      card.toggleAttribute('data-origin', card.dataset.point === id);
+    }
+  }
+
   function select(id) {
     const node = graph.nodes.find(n => n.id === id) || graph.nodes[0];
     selected = node.id;
@@ -144,7 +167,7 @@
   }
 
   function draw(point) {
-    graph = globalThis.harbor.topology(perspective.value, scope, root.lang);
+    graph = globalThis.harbor.topology(perspective.value, scope, root.lang, narrow.matches);
     for (const button of scopes) button.setAttribute('aria-pressed', String(button.dataset.scope === scope));
     perspective.dispatchEvent(new Event('harbor:sync'));
     const { width, height } = graph;
@@ -180,14 +203,22 @@
   }
 
   function resize() {
-    // Fit uses the full viewport width. Comparing both lanes on phones starts zoomed in.
-    const max = scope === 'both' ? 1340 : 550;
+    // Mobile places the environments in a single column at the same scale.
+    const max = scope === 'both' && !graph.stacked ? 1340 : 550;
     const fit = Math.min(viewport.clientWidth, max);
     host.style.width = Math.round(fit * zoom) + 'px';
-    viewport.toggleAttribute('data-pan', viewport.scrollWidth > viewport.clientWidth || viewport.scrollHeight > viewport.clientHeight);
+    const horizontal = viewport.scrollWidth > viewport.clientWidth;
+    viewport.toggleAttribute('data-pan', horizontal || viewport.scrollHeight > viewport.clientHeight);
+    $('pan-tip').hidden = !horizontal;
     $('scale').textContent = Math.round(zoom * 100) + '%';
     $('zoom-out').disabled = zoom <= .75;
     $('zoom-in').disabled = zoom >= 2.5;
+  }
+  function frameSelection() {
+    const node = graph.nodes.find(n => n.id === selected);
+    const center = (node.y + node.h / 2) * host.clientHeight / graph.height;
+    const top = graph.stacked && node.env === 'prod' ? center - viewport.clientHeight / 2 : 0;
+    viewport.scrollTo(0, top);
   }
   function changeZoom(next) {
     const x = (viewport.scrollLeft + viewport.clientWidth / 2) / host.offsetWidth;
@@ -203,21 +234,23 @@
   perspective.addEventListener('change', () => {
     if (zoom < 1) zoom = 1;
     draw();
-    viewport.scrollTo(0, 0);
+    frameSelection();
   });
   for (const button of scopes) button.addEventListener('click', () => {
     scope = button.dataset.scope;
-    zoom = scope === 'both' && viewport.clientWidth < 650 ? 2 : 1;
+    zoom = 1;
     const id = scope === 'both' ? selected : selected.replace(/^(prod|dev)-/, scope + '-');
     draw(id);
-    viewport.scrollTo(id.startsWith('prod-') ? viewport.scrollWidth : 0, 0);
+    frameSelection();
   });
   document.addEventListener('harbor:language', () => draw(selected));
   $('export-svg').addEventListener('click', event => {
     const link = event.currentTarget;
     const copy = svg.cloneNode(true);
+    copy.removeAttribute('data-tracing');
+    copy.querySelectorAll('[data-traced]').forEach(node => node.removeAttribute('data-traced'));
     copy.querySelectorAll('g').forEach(node => {
-      for (const name of ['tabindex', 'role', 'aria-pressed', 'data-point']) node.removeAttribute(name);
+      for (const name of ['tabindex', 'role', 'aria-pressed', 'data-point', 'data-neighbor', 'data-origin']) node.removeAttribute(name);
     });
     const text = new XMLSerializer().serializeToString(copy);
     const url = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml;charset=utf-8' }));
@@ -241,8 +274,12 @@
     drag = null;
     viewport.classList.remove('dragging');
   });
-  if (scope === 'both' && narrow) zoom = 2;
+  narrow.addEventListener('change', () => {
+    zoom = 1;
+    draw(selected);
+    frameSelection();
+  });
   draw(uri.searchParams.get('point'));
-  if (selected.startsWith('prod-')) viewport.scrollLeft = viewport.scrollWidth;
+  frameSelection();
   new ResizeObserver(resize).observe(viewport);
 })();

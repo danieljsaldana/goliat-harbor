@@ -63,6 +63,70 @@
     <symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1-1-10 7 7 0 0 1 13 3 3.5 3.5 0 1 1 0 7Z"/></symbol>
     <symbol id="tf" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M1 1l6.6 3.7v7.5L1 8.5zm7.6 4.3 6.6 3.8v7.4l-6.6-3.8zm7.6 3.8 6.6-3.8v7.4l-6.6 3.8zm-7.6 4.8 6.6 3.8V25l-6.6-3.8z"/></symbol>
     <symbol id="ocean" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 22.8a10.8 10.8 0 1 0-10.8-10.8h4.2A6.6 6.6 0 1 1 12 18.6zM7.8 18.6H12v-4.2H7.8zm0 0H4.6v3.2h3.2zm-6.2-2.7h3v2.7h-3z"/></symbol>
+    <!-- Small isometric illustrations for the Terraform modules. -->
+    <symbol id="base-tile" viewBox="0 0 96 76" stroke="#286ae6" stroke-width="1.3">
+      <path d="M5 45 48 24 91 45 48 67Z" fill="#e1efff"/>
+      <path d="M5 45v7l43 22v-7Z" fill="#9bc5ff"/>
+      <path d="M48 67v7l43-22v-7Z" fill="#4382ed"/>
+      <path d="m15 45 33-16 33 16-33 17Z" stroke="#88b8ff" stroke-dasharray="2 3"/>
+    </symbol>
+    <symbol id="port-node" viewBox="0 0 26 26" stroke="#165edd" stroke-width="1.35">
+      <path d="m1 8 12-6 12 6-12 6Z" fill="#e4f2ff"/>
+      <path d="m1 8 12 6v10L1 18Z" fill="#7fb5ff"/>
+      <path d="m25 8-12 6v10l12-6Z" fill="#2068e5"/>
+      <circle cx="13" cy="8" r="2" fill="#005ee9" stroke="none"/>
+    </symbol>
+    <symbol id="art-network" viewBox="0 0 96 76">
+      <use href="#base-tile" width="96" height="76"/>
+      <path d="M22 40 48 27l26 13-26 13Z" stroke="#206eef" stroke-width="2"/>
+      <path d="M23 40h50M48 28v25" stroke="#488aff" stroke-dasharray="2 4"/>
+      <use href="#port-node" x="35" y="2" width="26" height="26"/>
+      <use href="#port-node" x="9" y="17" width="26" height="26"/>
+      <use href="#port-node" x="61" y="17" width="26" height="26"/>
+      <use href="#port-node" x="35" y="31" width="26" height="26"/>
+    </symbol>
+    <symbol id="art-storage" viewBox="0 0 96 76">
+      <use href="#base-tile" width="96" height="76"/>
+      <g stroke="#175ed6" stroke-width="1.4">
+        <path d="M22 15v28c0 16 52 16 52 0V15Z" fill="#70aaff"/>
+        <path d="M44 54q30 1 30-11V15H44Z" fill="#256be4" stroke="none"/>
+        <path d="M22 25c0 16 52 16 52 0M22 35c0 16 52 16 52 0" stroke="#e5f4ff"/>
+        <ellipse cx="48" cy="15" rx="26" ry="11" fill="#e0f0ff"/>
+        <ellipse cx="48" cy="15" rx="18" ry="6.5" fill="#a2caff" stroke="#72abfd"/>
+        <path d="M64 26v1m0 9v1m0 9v1" stroke="white" stroke-width="3"/>
+      </g>
+    </symbol>
+    <symbol id="art-workload" viewBox="0 0 96 76">
+      <use href="#base-tile" width="96" height="76"/>
+      <g stroke="#155bda" stroke-width="1.35">
+        <path d="M23 24 68 2l6 3v34L29 62l-6-3Z" fill="#7db2ff"/>
+        <path d="M29 27 74 5v34L29 62Z" fill="#135fe5"/>
+        <path d="M29 27 74 5v9L29 36Z" fill="#deedff"/>
+        <path d="m34 29 1-.5m4-2 1-.5" stroke-width="2.3"/>
+        <path d="m45 35-6 8 6 2m12-16 6 2-6 8m-4-10-4 16" stroke="white" stroke-width="2.5"/>
+      </g>
+    </symbol>
+    <symbol id="art-monitoring" viewBox="0 0 96 76">
+      <use href="#base-tile" width="96" height="76"/>
+      <g stroke="#155bda" stroke-width="1.3">
+        <path d="m21 23 48-21 6 3v34L27 61l-6-3Z" fill="#8fbbff"/>
+        <path d="M27 26 75 5v34L27 61Z" fill="#135fe5"/>
+        <path d="M32 32 70 15M32 41 70 24M32 50 70 33M41 25v24M51 20v24M61 15v24" stroke="#70baff" stroke-opacity=".6"/>
+        <path d="m32 44 8-4 4-10 6 15 6-22 5 9 9-4" stroke="#fff" stroke-width="2.6"/>
+        <circle cx="69" cy="28" r="3" fill="#86ffdc" stroke="none"/>
+      </g>
+    </symbol>
+    <symbol id="art-guide" viewBox="0 0 96 76" stroke-width="1.6">
+      <path d="m7 39 40-20 41 20v7L48 68 7 46Z" fill="#4a8afa" stroke="#96c7ff"/>
+      <path d="m7 39 40-20 41 20-40 22Z" fill="#c6e2ff" stroke="#96c7ff"/>
+      <path d="M13 18 36 7l19 11 25-11v34L55 52 36 41 13 52Z" fill="#eef8ff" stroke="#a5d6ff"/>
+      <path d="M36 7v34l19 11V18Z" fill="#80b4fa" stroke="#80b4fa"/>
+      <path d="m23 29 13-6 19 10 14-7" stroke="#004bbc" stroke-dasharray="3 4"/>
+      <circle cx="23" cy="29" r="3" fill="#1363e6" stroke="#1363e6"/>
+      <circle cx="69" cy="26" r="4" fill="#49d7c8" stroke="#028884"/>
+    </symbol>
+    <symbol id="brand-forge" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#183448" stroke="none"/><path d="m9 13 11-6 11 6-11 6Zm0 7 11 6 11-6M9 27l11 6 11-6" fill="none" stroke="#ffb179" stroke-width="2.3"/></symbol>
+    <symbol id="brand-nexus" viewBox="0 0 40 40"><path fill="#0078d4" stroke="none" d="M16 5 3 28h9L25 5zM27 12 17 29l11 2H12l-3 5h28z"/></symbol>
     <symbol id="cargo" viewBox="0 0 90 66" stroke-linejoin="round" stroke-width="1.3">
       <g stroke="#bfdfff">
         <path d="M5 36 44 17l39 18-40 23Z" fill="#659aff"/>
@@ -108,7 +172,7 @@
         <div class="intro">
           <div class="eyebrow"><p class="kicker" data-en="Infrastructure as code">Infraestructura como código</p><small>v1.0.0</small></div>
           <h1><span data-en="Terraform for">Terraform para</span><br><em>DigitalOcean.</em></h1>
-          <p class="lead" data-en="Deploy on App Platform with five Terraform modules. Share one container registry and keep Dev and Prod networks and data separate.">Despliega en App Platform con cinco módulos Terraform. Comparte el registro de contenedores y mantén separadas las redes y los datos de Dev y Prod.</p>
+          <p class="lead" data-en="Deploy a website, API and workers on App Platform with five Terraform modules. Dev and Prod share a container registry and keep separate networks and data.">Despliega tu web, API y workers en App Platform con cinco módulos Terraform. Dev y Prod comparten un registro de imágenes y aíslan sus redes y datos.</p>
           <div class="buttons">
             <a class="btn" href="https://github.com/danieljsaldana/goliat-harbor/generate"><span data-en="Use template">Usar la plantilla</span><svg aria-hidden="true"><use href="#external"/></svg></a>
             <a class="btn outline" href="#start"><svg aria-hidden="true"><use href="#api"/></svg><span data-en="Configure Terraform">Configurar Terraform</span></a>
@@ -220,9 +284,10 @@
             <a class="link" id="back-home" href="#architecture" hidden><svg aria-hidden="true"><use href="#arrow"/></svg><span data-en="Back to Harbor">Volver a Harbor</span></a>
           </div>
           <div class="atlas-layout">
-            <div id="viewport" tabindex="0" role="region" aria-label="Diagrama desplazable" data-label="Scrollable diagram">
+            <div id="viewport" aria-describedby="pan-tip" tabindex="0" role="region" aria-label="Diagrama desplazable" data-label="Scrollable diagram">
               <div id="blueprint"><img src="assets/architecture.svg" alt="Diagrama de Goliat Harbor con registro compartido, aplicación y datos por entorno" width="960" height="592"></div>
             </div>
+            <p id="pan-tip" hidden><span aria-hidden="true">↔</span> <span data-en="Scroll sideways to explore the diagram">Desliza en horizontal para recorrer el diagrama</span></p>
             <aside class="inspector interactive" aria-live="polite">
               <span class="zone" id="zone"></span>
               <h3 id="resource-title"></h3>
@@ -258,37 +323,43 @@
       </div>
       <div class="modules">
         <a class="module" href="https://github.com/danieljsaldana/goliat-harbor/tree/main/modules/registry" data-excerpt="registry">
-          <svg aria-hidden="true"><use href="#box"/></svg><svg aria-hidden="true" class="out"><use href="#arrow"/></svg>
+          <svg class="module-art" aria-hidden="true"><use href="#cargo"/></svg>
+          <span class="code-action"><svg aria-hidden="true"><use href="#api"/></svg><span data-en="View HCL">Ver HCL</span></span>
           <h3 data-en="Shared registry">Registro compartido</h3>
           <p data-en="Push images to a new registry or reuse your team’s registry. Choose which tag to deploy in each environment.">Publica tus imágenes en un registro nuevo o reutiliza el de tu equipo. Elige la etiqueta que desplegarás en cada entorno.</p>
           <code>modules/registry</code>
         </a>
         <a class="module" href="https://github.com/danieljsaldana/goliat-harbor/tree/main/modules/network" data-excerpt="network">
-          <svg aria-hidden="true"><use href="#network"/></svg><svg aria-hidden="true" class="out"><use href="#arrow"/></svg>
+          <svg class="module-art" aria-hidden="true"><use href="#art-network"/></svg>
+          <span class="code-action"><svg aria-hidden="true"><use href="#api"/></svg><span data-en="View HCL">Ver HCL</span></span>
           <h3 data-en="Private network">Red privada</h3>
           <p data-en="Define a VPC with its own address range to connect the application and its databases.">Define una VPC con su propio rango de direcciones para conectar la aplicación y las bases de datos.</p>
           <code>modules/network</code>
         </a>
         <a class="module" href="https://github.com/danieljsaldana/goliat-harbor/tree/main/modules/storage" data-excerpt="storage">
-          <svg aria-hidden="true"><use href="#db"/></svg><svg aria-hidden="true" class="out"><use href="#arrow"/></svg>
+          <svg class="module-art" aria-hidden="true"><use href="#art-storage"/></svg>
+          <span class="code-action"><svg aria-hidden="true"><use href="#api"/></svg><span data-en="View HCL">Ver HCL</span></span>
           <h3 data-en="Data and files">Datos y archivos</h3>
           <p data-en="Size PostgreSQL and Valkey independently. Store files in a private Spaces bucket.">Dimensiona PostgreSQL y Valkey por separado. Guarda los archivos en un bucket privado de Spaces.</p>
           <code>modules/storage</code>
         </a>
         <a class="module" href="https://github.com/danieljsaldana/goliat-harbor/tree/main/modules/workload" data-excerpt="workload">
-          <svg aria-hidden="true"><use href="#web"/></svg><svg aria-hidden="true" class="out"><use href="#arrow"/></svg>
+          <svg class="module-art" aria-hidden="true"><use href="#art-workload"/></svg>
+          <span class="code-action"><svg aria-hidden="true"><use href="#api"/></svg><span data-en="View HCL">Ver HCL</span></span>
           <h3 data-en="App Platform">App Platform</h3>
           <p data-en="Configure the static site, API and worker. Select jobs to run before and after each deployment.">Configura la web estática, la API y el worker. Decide qué tareas se ejecutan antes y después de cada despliegue.</p>
           <code>modules/workload</code>
         </a>
         <a class="module" href="https://github.com/danieljsaldana/goliat-harbor/tree/main/modules/monitoring" data-excerpt="monitoring">
-          <svg aria-hidden="true"><use href="#pulse"/></svg><svg aria-hidden="true" class="out"><use href="#arrow"/></svg>
+          <svg class="module-art" aria-hidden="true"><use href="#art-monitoring"/></svg>
+          <span class="code-action"><svg aria-hidden="true"><use href="#api"/></svg><span data-en="View HCL">Ver HCL</span></span>
           <h3 data-en="Availability">Disponibilidad</h3>
           <p data-en="Enable an HTTPS Uptime check to verify the public application route from outside.">Activa una comprobación HTTPS con Uptime para verificar la ruta pública de tu aplicación desde el exterior.</p>
           <code>modules/monitoring</code>
         </a>
         <a class="module manual" href="https://github.com/danieljsaldana/goliat-harbor/wiki/Arquitectura" data-path="Architecture">
-          <svg aria-hidden="true"><use href="#book"/></svg><svg aria-hidden="true" class="out"><use href="#external"/></svg>
+          <svg class="module-art" aria-hidden="true"><use href="#art-guide"/></svg>
+          <svg aria-hidden="true" class="out"><use href="#external"/></svg>
           <h3 data-en="Architecture guide">Guía de arquitectura</h3>
           <p data-en="Trace a request from the browser to the API and see how it accesses environment data.">Sigue una petición desde el navegador hasta la API y comprueba cómo accede a los datos del entorno.</p>
           <span class="link"><span data-en="Open wiki">Abrir la wiki</span><svg aria-hidden="true"><use href="#arrow"/></svg></span>
@@ -428,10 +499,10 @@
       <h2 data-en="Terraform on other clouds.">Terraform en otras nubes.</h2>
       <div class="related">
         <a href="https://danieljsaldana.github.io/goliat-forge/">
-          <svg aria-hidden="true"><use href="#layers"/></svg><span><strong>Goliat Forge</strong><small data-en="Modular architecture for AWS">Arquitectura modular para AWS</small></span><svg aria-hidden="true"><use href="#external"/></svg>
+          <svg aria-hidden="true"><use href="#brand-forge"/></svg><span><strong>Goliat Forge</strong><small data-en="Modular architecture for AWS">Arquitectura modular para AWS</small></span><svg aria-hidden="true"><use href="#external"/></svg>
         </a>
         <a href="https://danieljsaldana.github.io/goliat-nexus/">
-          <svg aria-hidden="true"><use href="#cloud"/></svg><span><strong>Goliat Nexus</strong><small data-en="Modular platform for Azure">Plataforma modular para Azure</small></span><svg aria-hidden="true"><use href="#external"/></svg>
+          <svg aria-hidden="true"><use href="#brand-nexus"/></svg><span><strong>Goliat Nexus</strong><small data-en="Modular platform for Azure">Plataforma modular para Azure</small></span><svg aria-hidden="true"><use href="#external"/></svg>
         </a>
       </div>
     </section>
