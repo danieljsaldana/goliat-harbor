@@ -88,7 +88,9 @@ nav a:hover:not([aria-current])::after { opacity: .35 }
 .repo svg { width: 19px; height: 19px }
 .sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 .star-action, .give-star, .sponsor { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap }
-.star-action { padding-left: 10px; border-left: 1px solid var(--line); font-variant-numeric: tabular-nums; font-size: .8rem }
+[data-star-total] { font-variant-numeric: tabular-nums; white-space: nowrap }
+.star-action { padding-left: 10px; border-left: 1px solid var(--line); font-size: .8rem }
+.give-star [data-star-total] { margin-left: 3px; padding-left: 9px; border-left: 1px solid var(--line); font-size: .8rem }
 .repo .star-action svg, .give-star svg { width: 16px; height: 16px; stroke: #ae6200; fill: #ffda7c }
 .sponsor, .give-star { height: 37px; border-radius: 8px; padding-inline: 12px; border: 1px solid var(--line); font-size: .86rem; font-weight: 600; color: var(--ink) }
 .sponsor svg { color: #ba1861; fill: #ffe0ec }
@@ -537,6 +539,10 @@ footer .brand { font-size: 1.13rem; gap: 8px }
   .service span { display: contents }
   .service small { grid-column: 1 / -1 }
 }
+@media (max-width: 389px) {
+  .toolbar { gap: 6px }
+  .repo { padding-inline: 5px; gap: 4px }
+}
 @media (max-width: 374px) {
   .wrap, .hero .pair { width: calc(100% - 26px) }
   .related a { padding-inline: 13px; gap: 10px }
@@ -545,10 +551,13 @@ footer .brand { font-size: 1.13rem; gap: 8px }
   .related small { font-size: .83rem }
   .board h2 { font-size: .88rem }
   .board h2 svg, .filename > svg { display: none }
-  .repo { padding-inline: 6px }
-  .star-action { font-size: .73rem; padding-left: 4px; gap: 2px }
-  .repo:has([data-star-total]:not([hidden])) > svg { display: none }
-  .repo:has([data-star-total]:not([hidden])) .star-action { border: 0; padding: 0 }
+  .bar { column-gap: 5px }
+  .bar .brand { font-size: 1rem; gap: 5px }
+  .bar .brand img { width: 27px; height: 27px }
+  .switch button { width: 26px }
+  .repo > svg { width: 15px; height: 15px }
+  .repo .star-action svg { width: 13px; height: 13px }
+  .star-action { font-size: .72rem; padding-left: 4px; gap: 3px }
   .hero-links { gap: 10px }
   .trial { font-size: .8rem }
   .board { min-height: 40rem; --gutter: 10px }

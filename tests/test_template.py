@@ -5,11 +5,23 @@ import unittest
 from unittest.mock import patch
 
 from scripts import harbor as cli
+from scripts.build_site import render_index
 from scripts.package_terraform import permitted
 from scripts.sync_wiki import render
 
 
 class TemplateTests(unittest.TestCase):
+    def test_offline_star_snapshot(self):
+        html = (cli.ROOT / "site/index.html").read_text(encoding="utf-8")
+        data = {"repository": "danieljsaldana/goliat-harbor", "stars": 1234, "checked_at": "2026-01-02T03:04:05Z"}
+        page = render_index(html, data)
+        self.assertEqual(page.count("<span data-star-count>1234</span>"), 2)
+        self.assertIn('data-star-checked="2026-01-02T03:04:05Z"', page)
+        for invalid in ({"stars": -1}, {"stars": True}, {"stars": "1"}, {"checked_at": "invalid"},
+                        {"repository": "other/repo"}):
+            with self.assertRaises(ValueError):
+                render_index(html, {**data, **invalid})
+
     def test_isolation(self):
         with patch.dict("os.environ", {"TF_WORKSPACE": "prod", "TF_CLI_ARGS": "-destroy",
                                        "DIGITALOCEAN_TOKEN": "fixture-only", "DOPPLER_TOKEN": "unused"}):

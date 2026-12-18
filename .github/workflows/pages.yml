@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths: ['site/**', 'scripts/build_site.py', '.github/workflows/pages.yml', 'LICENSE', 'NOTICE', 'LICENSING.md', 'VERSION']
   schedule:
-    - cron: '21 6 * * 2'
+    - cron: '21 6 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,18 +24,22 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: node --test site/tests/*.test.mjs && ./harbor site
-      - name: Refresh public stars in the website artifact
-        if: github.event.repository.private == false
+      - run: node --test site/tests/*.test.mjs
+      - name: Refresh the packaged star count
+        if: github.repository == 'danieljsaldana/goliat-harbor'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh api "repos/$GITHUB_REPOSITORY" --jq '{stars: .stargazers_count}' > "$RUNNER_TEMP/github.json"; then
-            mv "$RUNNER_TEMP/github.json" dist/assets/github.json
+          if gh api "repos/$GITHUB_REPOSITORY" | jq -e --arg repo "$GITHUB_REPOSITORY" '
+            select(.full_name == $repo and (.stargazers_count | type == "number" and . >= 0 and . == floor))
+            | {repository: .full_name, stars: .stargazers_count, checked_at: (now | todateiso8601)}
+          ' > "$RUNNER_TEMP/github.json"; then
+            mv "$RUNNER_TEMP/github.json" site/assets/github.json
           else
             echo "::warning::GitHub star snapshot unavailable. Retaining the website fallback."
           fi
+      - run: ./harbor site
       - name: Keep a preview inside the repository
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
