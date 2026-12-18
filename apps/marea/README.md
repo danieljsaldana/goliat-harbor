@@ -6,7 +6,7 @@ Marea exports one CSV per month for a fictional port. Select June 2026, generate
 
 ## Try it locally
 
-Run these commands from this folder with Node.js 24 and npm.
+Run these commands from this folder with Node.js 24 or 26 and npm. The container uses Node.js 26 LTS.
 
 ```sh
 npm ci --ignore-scripts
