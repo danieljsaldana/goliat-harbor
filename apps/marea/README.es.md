@@ -19,7 +19,7 @@ Abre [Marea](http://127.0.0.1:8080). Pulsa ES o EN para cambiar de idioma. La de
 
 ## Prueba los procesos por separado
 
-Usa Docker Compose v2 con la demo parada. Se inician PostgreSQL 18, Valkey 8, el emulador S3Mock, la preparación del bucket local, la migración, la API, un worker y una tarea de mantenimiento. En Compose la API sirve también la web estática.
+Usa Docker Compose v2 con la demo parada. Se inician PostgreSQL 18, Valkey 9, el emulador S3Mock, la preparación del bucket local, la migración, la API, un worker y una tarea de mantenimiento. En Compose la API sirve también la web estática.
 
 ```sh
 docker compose up --build -d
@@ -28,6 +28,8 @@ npm run test:stack
 docker compose logs worker job
 docker compose down
 ```
+
+Compose usa Valkey 9 por defecto. Para probar con Valkey 8, la versión que aprovisiona Terraform, añade `-f compose.yaml -f test/valkey8.yaml` después de `docker compose` en cada comando anterior. La integración continua prueba ambas configuraciones y comprueba que el CSV se guarda en caché.
 
 Espera a que la API figure como saludable antes de lanzar la prueba. Solo se publica el puerto 8080 en la interfaz local. La red de prueba usa autenticación de confianza para PostgreSQL y conexiones sin cifrar a los nombres de los servicios locales. Deja `MAREA_COMPOSE` sin definir fuera de esta red. Al reiniciar el entorno, recrea juntos los servicios porque el emulador y la base de datos tienen ciclos de vida independientes.
 
