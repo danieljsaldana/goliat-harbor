@@ -1,0 +1,41 @@
+name: Merge reviewed dependency updates
+on:
+  workflow_run:
+    workflows: [Validate product, Security]
+    types: [completed]
+permissions: {}
+concurrency:
+  group: dependency-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+jobs:
+  merge:
+    if: >-
+      vars.MERGE_DEPENDABOT == 'true' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+      actions: read
+    steps:
+      - name: Require two passing workflows on the current reviewed revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          number=$(gh api --method GET "$repo/pulls" -f base=main -f state=open -f "head=$GITHUB_REPOSITORY_OWNER:$BRANCH" --jq '.[] | select(.user.login=="dependabot[bot]" and .draft==false) | .number')
+          [[ "$number" =~ ^[0-9]+$ ]] || exit 0
+          for workflow in ci.yml security.yml; do
+            result=$(gh api --method GET "$repo/actions/workflows/$workflow/runs" -f event=pull_request -f "branch=$BRANCH" -f "head_sha=$SHA" -F per_page=1 --jq '.workflow_runs[0].conclusion')
+            [[ "$result" == success ]] || exit 0
+          done
+          metadata=$(gh pr view "$number" -R "$GITHUB_REPOSITORY" --json headRefOid,isCrossRepository,mergeStateStatus,reviewDecision,labels)
+          jq -e --arg sha "$SHA" '.headRefOid==$sha and .isCrossRepository==false and .mergeStateStatus=="CLEAN" and .reviewDecision!="CHANGES_REQUESTED" and any(.labels[]; .name=="approved-update")' <<<"$metadata" >/dev/null || exit 0
+          gh api --method PUT "$repo/pulls/$number/merge" -f "sha=$SHA" -f merge_method=squash --jq '.merged' | grep -qx true

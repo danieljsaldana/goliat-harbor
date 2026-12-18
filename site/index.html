@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="author" content="Daniel J. Saldaña">
+  <meta name="description" content="Explora Goliat Harbor, una plantilla Terraform para DigitalOcean App Platform con PostgreSQL, Valkey, Spaces y Doppler.">
+  <title>Goliat Harbor · Plataforma Terraform para DigitalOcean</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Goliat Harbor · Terraform para DigitalOcean">
+  <meta property="og:description" content="Configura cinco módulos Terraform, un registro de contenedores compartido y entornos independientes de desarrollo y producción.">
+  <meta property="og:image" content="assets/harbor.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/dm-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/model.js"></script>
+  <script defer src="assets/site.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main" data-en="Skip to content">Saltar al contenido</a>
+  <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path d="M8.5 21.5v-3c-3.7 1-3.7-2.2-5.3-2.6m12.3 5.6v-3.3c0-1-.3-1.6-.7-2.1 3-.4 6.2-1.5 6.2-6.1 0-1.3-.5-2.5-1.5-3.4.3-.9.4-2.4-.2-3.7-1 .1-2.4.7-3.7 1.5a15 15 0 0 0-7.2 0c-1.3-.8-2.7-1.4-3.7-1.5-.6 1.3-.5 2.8-.2 3.7A4.6 4.6 0 0 0 3 10c0 4.6 3.2 5.7 6.2 6.1-.4.5-.7 1.1-.7 2.1"/></symbol>
+    <symbol id="web" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h.2M9 6.5h.2M6 13h8m-8 3h4"/></symbol>
+    <symbol id="api" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="worker" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/><circle cx="12" cy="12" r="1.5"/></symbol>
+    <symbol id="db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3.5"/><path d="M4 5.5v13c0 4.7 16 4.7 16 0v-13M4 12c0 4.7 16 4.7 16 0"/></symbol>
+    <symbol id="cache" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="bucket" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="9" ry="3.5"/><path d="m3 5.5 2.5 13c1 4 12 4 13 0l2.5-13M9 13c0 4 6 4 6 0"/></symbol>
+    <symbol id="box" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></symbol>
+    <symbol id="key" viewBox="0 0 24 24"><path d="M10 10a6 6 0 1 1 4 4l-3 3H8v3H5v2H2v-4zM16 8h.2"/></symbol>
+    <symbol id="migrate" viewBox="0 0 24 24"><path d="M4 19h16m-8-4V3m-6 6 6-6 6 6"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="pulse" viewBox="0 0 24 24"><path d="M1 12h5l4-9 4 18 4-9h5"/></symbol>
+    <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10c0 1 1 2 2 2"/></symbol>
+    <symbol id="network" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></symbol>
+  </svg>
+
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#top"><img src="assets/favicon.svg" width="37" height="37" alt=""><span>Goliat <b>Harbor</b></span></a>
+      <nav aria-label="Principal" data-label="Main">
+        <a href="#start" data-en="Code">Código</a>
+        <a href="#architecture" data-en="Architecture">Arquitectura</a>
+        <a href="#modules" data-en="Modules">Módulos</a>
+        <a href="#example" data-en="Example">Ejemplo</a>
+      </nav>
+      <div class="toolbar">
+        <div class="switch interactive" role="group" aria-label="Idioma" data-label="Language">
+          <button data-language="es" lang="es" aria-label="Español" aria-pressed="true">ES</button>
+          <button data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+        </div>
+        <a class="repo" href="https://github.com/danieljsaldana/goliat-harbor" aria-label="GitHub · Goliat Harbor">
+          <svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><span id="stars" hidden></span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero">
+      <div class="intro">
+        <p class="kicker"><svg aria-hidden="true"><use href="#box"/></svg><span data-en="Infrastructure as code">Infraestructura como código</span></p>
+        <h1><span data-en="Terraform for">Terraform para</span><br><em>DigitalOcean.</em></h1>
+        <p class="lead" data-en="Deploy your application to App Platform with five reusable Terraform modules. Share one container registry and give Dev and Prod separate networks, databases and storage.">Despliega tu aplicación en App Platform con cinco módulos Terraform. Comparte el registro de contenedores y separa las redes y los datos de Dev y Prod.</p>
+        <div class="buttons">
+          <a class="btn" href="https://github.com/danieljsaldana/goliat-harbor/generate"><span data-en="Use the template">Usar la plantilla</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+          <a class="link" href="#start"><span data-en="See the HCL">Ver el código HCL</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+      <figure class="hero-art">
+        <img width="1672" height="941" src="assets/harbor.webp" alt="Goliat, el bulldog inglés, en el puerto" data-alt="Goliat, the English bulldog, at the harbor" fetchpriority="high">
+      </figure>
+    </section>
+
+    <ul class="wrap stack" aria-label="Servicios" data-label="Services">
+      <li><svg aria-hidden="true"><use href="#web"/></svg>App Platform</li>
+      <li><svg aria-hidden="true"><use href="#db"/></svg>PostgreSQL</li>
+      <li><svg aria-hidden="true"><use href="#cache"/></svg>Valkey</li>
+      <li><svg aria-hidden="true"><use href="#bucket"/></svg>Spaces</li>
+      <li><svg aria-hidden="true"><use href="#box"/></svg>Registry</li>
+      <li><svg aria-hidden="true"><use href="#key"/></svg>Doppler</li>
+    </ul>
+
+    <section id="start" class="wrap section pair config">
+      <div>
+        <p class="kicker" data-en="01 / Terraform code">01 / Código Terraform</p>
+        <h2 data-en="Configure your first plan.">Configura tu primer plan.</h2>
+        <p class="lead" data-en="Clone the template or download the terraform-template artifact from a successful Validate product run. Both work with Terraform alone.">Clona la plantilla o descarga el artefacto terraform-template de una ejecución correcta de Validate product. Para ambas opciones basta con Terraform.</p>
+        <div class="fields interactive">
+          <label><span data-en="Project">Proyecto</span><input id="project" type="text" value="harbor-demo" maxlength="20" spellcheck="false" autocomplete="off"></label>
+          <label><span data-en="Region">Región</span><select id="region"><option>fra1</option><option>ams3</option><option>nyc1</option><option>sfo3</option><option>sgp1</option></select></label>
+          <label><span data-en="GitHub repository">Repositorio de GitHub</span><input id="repository" type="text" value="example-owner/example-project" maxlength="140" spellcheck="false" autocomplete="off"></label>
+        </div>
+        <div class="buttons">
+          <a class="link" id="guide" href="https://github.com/danieljsaldana/goliat-harbor/blob/main/docs/wiki/Despliegue-con-Terraform.md"><span data-en="Terraform walkthrough">Guía de Terraform</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+          <a class="link" href="https://github.com/danieljsaldana/goliat-harbor/actions/workflows/ci.yml"><span data-en="Get terraform-template">Obtener terraform-template</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+        </div>
+      </div>
+      <div class="terminal">
+        <div class="switch interactive" role="group" aria-label="Pasos con Terraform" data-label="Terraform steps">
+          <button data-step="config" aria-pressed="true">1 · tfvars</button>
+          <button data-step="shared" aria-pressed="false">2 · Shared</button>
+          <button data-step="dev" aria-pressed="false">3 · Dev</button>
+        </div>
+        <p id="snippet-file">environments/common.auto.tfvars</p>
+        <div class="shell">
+          <pre><code id="commands">common = {
+  name          = "harbor-demo"
+  region        = "fra1"
+  image_name    = "service"
+  source_dir    = "apps/web"
+  registry_name = "harbor-demo-registry"
+  repository    = "example-owner/example-project"
+}</code></pre>
+          <button class="interactive" id="copy" aria-label="Copiar código" data-label="Copy code"><svg aria-hidden="true"><use href="#copy-icon"/></svg></button>
+        </div>
+        <p role="status" id="copy-status"></p>
+        <p id="hint">Adapta los nombres y guarda este bloque en el archivo indicado. Configura las credenciales por separado.</p>
+      </div>
+    </section>
+
+    <section class="wrap section" id="architecture">
+      <div class="heading">
+        <div>
+          <p class="kicker" data-en="02 / Architecture">02 / Arquitectura</p>
+          <h2 data-en="Explore App Platform.">Explora App Platform.</h2>
+        </div>
+        <p class="interactive" data-en="Select a resource to find the module that defines it. Switch to deployment for migration jobs, Doppler and health checks.">Selecciona un recurso para ver el módulo que lo define. Cambia a despliegue para explorar migraciones, Doppler y sondas.</p>
+      </div>
+      <noscript>Terraform configura una web estática, una API, un worker, PostgreSQL, Valkey y Spaces por entorno.</noscript>
+      <div class="map interactive">
+        <div class="map-bar">
+          <div class="switch" role="group" aria-label="Diagrama" data-label="Diagram">
+            <button data-map="app" aria-pressed="true" data-en="Application">Aplicación</button>
+            <button data-map="release" aria-pressed="false" data-en="Deployment">Despliegue</button>
+          </div>
+          <span class="map-label">DigitalOcean · stacks/environment</span>
+        </div>
+        <div class="map-content">
+          <div class="canvas" role="group" aria-label="Componentes" data-label="Components">
+            <svg id="connections" aria-hidden="true"></svg>
+            <div id="nodes"></div>
+          </div>
+          <aside class="detail" aria-live="polite" aria-atomic="true">
+            <p class="kicker" id="kind"></p>
+            <h3 id="component"></h3>
+            <p id="description"></p>
+            <code id="contract"></code>
+            <a class="link" href="https://github.com/danieljsaldana/goliat-harbor/tree/main/modules" id="source"><span data-en="Browse the code">Ver el código</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="modules">
+      <div class="wrap section pair">
+        <div>
+          <p class="kicker" data-en="03 / Terraform modules">03 / Módulos Terraform</p>
+          <h2 data-en="One registry for two environments.">Un registro para dos entornos.</h2>
+          <p class="lead" data-en="Build a container image and reuse it for the API, worker and jobs. Each component starts with its own command. Keep database credentials and storage scoped to each environment.">Reutiliza una misma imagen de contenedor para la API, el worker y los trabajos. Cada componente arranca con su propio comando. Configura las credenciales y el almacenamiento por entorno.</p>
+          <a class="link" href="https://github.com/danieljsaldana/goliat-harbor/tree/main/stacks"><span data-en="Explore the Terraform stacks">Ver los entornos en Terraform</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+        </div>
+        <div class="modules">
+          <details open>
+            <summary><svg aria-hidden="true"><use href="#box"/></svg><span data-en="Shared registry">Registro compartido</span></summary>
+            <p data-en="Push versioned images to DigitalOcean Container Registry. Choose which version to use in each environment.">Sube imágenes versionadas a DigitalOcean Container Registry. Elige la versión que se ejecuta en cada entorno.</p>
+            <a href="https://github.com/danieljsaldana/goliat-harbor/tree/main/modules/registry">modules/registry ↗</a>
+          </details>
+          <details>
+            <summary><svg aria-hidden="true"><use href="#network"/></svg><span data-en="Environment network">Red por entorno</span></summary>
+            <p data-en="Allocate a distinct address range for each VPC. Check the region and subnet before provisioning data services.">Asigna un rango diferente a la VPC de cada entorno. Comprueba la región y la subred antes de crear los servicios de datos.</p>
+            <a href="https://github.com/danieljsaldana/goliat-harbor/tree/main/modules/network">modules/network ↗</a>
+          </details>
+          <details>
+            <summary><svg aria-hidden="true"><use href="#db"/></svg><span data-en="Managed data and files">Datos gestionados y archivos</span></summary>
+            <p data-en="Choose the size and node count for PostgreSQL and Valkey, the open-source Redis-compatible cache. Use a private Spaces bucket for objects.">Elige capacidad y número de nodos para PostgreSQL y Valkey, la caché de código abierto compatible con Redis. Almacena objetos en un bucket privado de Spaces.</p>
+            <a href="https://github.com/danieljsaldana/goliat-harbor/tree/main/modules/storage">modules/storage ↗</a>
+          </details>
+          <details>
+            <summary><svg aria-hidden="true"><use href="#web"/></svg><span data-en="App Platform components">Componentes de App Platform</span></summary>
+            <p data-en="Route the website and API through the same origin. Run migrations before deployment and clean up after it. Use a worker for background tasks.">Sirve la web y la API en el mismo origen. Ejecuta las migraciones antes del despliegue y la limpieza al terminar. Usa el worker para tareas en segundo plano.</p>
+            <a href="https://github.com/danieljsaldana/goliat-harbor/tree/main/modules/workload">modules/workload ↗</a>
+          </details>
+          <details>
+            <summary><svg aria-hidden="true"><use href="#pulse"/></svg><span data-en="Availability checks">Sondas de disponibilidad</span></summary>
+            <p data-en="Enable Uptime to check the public URL from outside the application. The API also exposes health and readiness endpoints.">Activa Uptime para comprobar la URL pública desde fuera de la aplicación. La API también ofrece rutas de salud y disponibilidad.</p>
+            <a href="https://github.com/danieljsaldana/goliat-harbor/tree/main/modules/monitoring">modules/monitoring ↗</a>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="example" class="wrap section pair">
+      <div>
+        <p class="kicker" data-en="04 / Optional test application">04 / Aplicación de prueba opcional</p>
+        <h2 data-en="Test the setup with Marea.">Prueba la arquitectura con Marea.</h2>
+        <p class="lead" data-en="Marea generates port reports to exercise the API, worker, data services and storage. Replace it with your own repository, build commands and container image.">Marea genera informes portuarios para probar la API, el worker, los datos y el almacenamiento. Sustitúyela por tu repositorio, tus comandos de compilación y tu imagen de contenedor.</p>
+        <p data-en="This preview simulates a report in your browser using synthetic data. In the full repository, you can also run the sample locally.">Esta simulación usa datos ficticios en el navegador. Si has descargado el repositorio completo, también puedes probar la aplicación en local.</p>
+        <pre class="sample-command"><code>./harbor demo</code></pre>
+        <a class="link" href="https://github.com/danieljsaldana/goliat-harbor/tree/main/apps/marea"><span data-en="View the Marea source">Ver el código de Marea</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+      </div>
+      <div class="demo interactive">
+        <div class="demo-top">
+          <strong><svg aria-hidden="true"><use href="#bucket"/></svg>Marea</strong>
+          <span data-en="June 2026">Junio de 2026</span>
+        </div>
+        <ol class="steps">
+          <li data-en="Request">Solicitud</li>
+          <li data-en="Worker">Worker</li>
+          <li data-en="Download">Descarga</li>
+        </ol>
+        <div class="demo-body">
+          <div id="report" hidden>
+            <table>
+              <thead><tr><th data-en="Berth">Atraque</th><th data-en="Calls">Escalas</th><th data-en="Tonnes">Toneladas</th></tr></thead>
+              <tbody></tbody>
+              <tfoot><tr><th>Total</th><td id="calls"></td><td id="tonnes"></td></tr></tfoot>
+            </table>
+          </div>
+          <p id="story" aria-live="polite"></p>
+          <code id="endpoint"></code>
+          <div class="buttons">
+            <button id="advance" class="btn"></button>
+            <a id="download" class="btn" download="marea-2026-06.csv" data-en="Download CSV" hidden>Descargar CSV</a>
+            <button id="reset" class="link" data-en="Restart" hidden>Reiniciar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <footer>
+    <div class="wrap">
+      <div class="brand"><img src="assets/favicon.svg" width="30" height="30" alt=""><span>Goliat <b>Harbor</b></span></div>
+      <div class="links">
+        <a id="readme" href="https://github.com/danieljsaldana/goliat-harbor/blob/main/README.es.md" data-en="Documentation">Documentación</a>
+        <a href="https://github.com/danieljsaldana/goliat-harbor/tree/main/docs/wiki">Wiki</a>
+        <a href="https://github.com/danieljsaldana/goliat-harbor/blob/main/LICENSE" data-en="Noncommercial use">Uso no comercial</a>
+        <a href="https://github.com/danieljsaldana/goliat-forge">Goliat Forge ↗</a>
+        <a href="https://github.com/danieljsaldana/goliat-nexus">Goliat Nexus ↗</a>
+        <a href="https://danieljsaldana.dev/" rel="author">Daniel J. Saldaña ↗</a>
+        <a href="https://github.com/sponsors/danieljsaldana">Sponsor ↗</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

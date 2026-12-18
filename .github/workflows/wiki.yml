@@ -1,0 +1,34 @@
+name: Synchronize wiki
+on:
+  push:
+    branches: [main]
+    paths: ['docs/wiki/**', 'scripts/sync_wiki.py', '.github/workflows/wiki.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.repository == 'danieljsaldana/goliat-harbor' || vars.SYNC_WIKI == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Publish reviewed Markdown to the wiki repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          auth=(git -c protocol.version=0 -c credential.helper= -c 'credential.helper=!gh auth git-credential')
+          "${auth[@]}" clone --depth 1 "https://github.com/$GITHUB_REPOSITORY.wiki.git" "$RUNNER_TEMP/wiki"
+          python3 scripts/sync_wiki.py "$RUNNER_TEMP/wiki" "$GITHUB_REPOSITORY"
+          cd "$RUNNER_TEMP/wiki"
+          git add -- '*.md'
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Sync wiki from $GITHUB_SHA"
+            "${auth[@]}" push origin HEAD
+          fi

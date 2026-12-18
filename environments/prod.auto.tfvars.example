@@ -1,0 +1,9 @@
+# Activate only after a successful bootstrap and Doppler sync.
+# Pin a unique image revision published to your installation's DOCR registry.
+bootstrap = false
+image_tag = "sha-0123456789ab"
+
+# Optional. Replace with the private egress IPs reported by App Platform.
+# app_egress_ips = ["10.43.0.10"]
+# uptime_enabled = true
+# alert_emails   = ["ops@example.com"]

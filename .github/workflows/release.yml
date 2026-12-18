@@ -1,0 +1,62 @@
+name: Prepare draft release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact VERSION value, without the v prefix
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: draft-release
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - id: version
+        run: echo "terraform=$(cat .terraform-version)" >> "$GITHUB_OUTPUT"
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_wrapper: false
+          terraform_version: ${{ steps.version.outputs.terraform }}
+      - name: Verify the version and run checks
+        env:
+          VERSION_INPUT: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION_INPUT" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$VERSION_INPUT" = "$(cat VERSION)"
+          ./harbor check
+  draft:
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Package only committed source and the product website
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_INPUT: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          git archive --prefix="goliat-harbor-$VERSION_INPUT/" --format=zip -o source.zip HEAD
+          ./harbor site
+          (cd dist && zip -rq ../website.zip .)
+          python3 scripts/package_terraform.py
+          cp build/goliat-harbor-terraform.zip .
+          sha256sum source.zip website.zip goliat-harbor-terraform.zip > SHA256SUMS
+          gh release create "v$VERSION_INPUT" --draft --target "$GITHUB_SHA" --generate-notes source.zip website.zip goliat-harbor-terraform.zip SHA256SUMS

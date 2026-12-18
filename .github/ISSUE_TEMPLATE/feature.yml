@@ -1,0 +1,9 @@
+name: Feature request
+description: Propose a reusable improvement.
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true

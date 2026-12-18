@@ -1,0 +1,72 @@
+# Disposable development network. No production credentials, published DB ports or cloud resources.
+x-service: &service
+  build: .
+  environment:
+    MAREA_COMPOSE: "1"
+    DATABASE_URL: postgresql://marea@db:5432/marea
+    VALKEY_URL: redis://cache:6379
+    SPACES_BUCKET: marea-local
+  init: true
+
+services:
+  db:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      POSTGRES_USER: marea
+      POSTGRES_HOST_AUTH_METHOD: trust
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "marea"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  cache:
+    image: valkey/valkey:8-alpine@sha256:bed06242130285d540e3ab29a3a4128b72a05aeef0753d89320d5c1bd9a3998f
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  objects:
+    image: adobe/s3mock:5.2.3@sha256:ab01a6946750f451ca215a47e91030695b260e4003b8a5a6201d25029b8fca92
+  migrate:
+    <<: *service
+    command: ["node", "src/main.mjs", "migrate"]
+    depends_on:
+      db:
+        condition: service_healthy
+  prepare:
+    <<: *service
+    command: ["node", "test/prepare.mjs"]
+    volumes:
+      - ./test:/app/test:ro
+    depends_on:
+      objects:
+        condition: service_started
+  api:
+    <<: *service
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      prepare:
+        condition: service_completed_successfully
+      cache:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/readyz').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 3s
+      timeout: 4s
+      retries: 10
+  worker:
+    <<: *service
+    command: ["node", "src/main.mjs", "worker"]
+    depends_on:
+      api:
+        condition: service_healthy
+  job:
+    <<: *service
+    command: ["node", "src/main.mjs", "job"]
+    depends_on:
+      api:
+        condition: service_healthy

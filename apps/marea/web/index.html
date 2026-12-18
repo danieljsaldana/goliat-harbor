@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marea · Harbor reports</title>
+  <meta name="theme-color" content="#005a56">
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="mark"><img src="/icon.svg" width="38" height="38" alt="">Marea</div>
+      <div class="controls">
+        <span id="mode" hidden></span>
+        <div class="languages" role="group" aria-label="Language · Idioma">
+          <button lang="en" aria-label="English">EN</button>
+          <button lang="es" aria-label="Español">ES</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <p class="eyebrow" data-text="eyebrow">Port operations · 2026</p>
+    <h1 data-text="title">Harbor reports</h1>
+    <p class="intro" data-text="intro">Explore six months of fictional traffic and export the figures for each berth.</p>
+    <div id="notice" role="alert" hidden>
+      <span data-text="error">Unable to reach the reporting service.</span>
+      <button id="retry" data-text="retry">Try again</button>
+    </div>
+    <p id="loading" data-text="loading">Loading reports…</p>
+    <noscript>Enable JavaScript to load your reports. Activa JavaScript para consultar los informes.</noscript>
+    <section id="workspace" hidden>
+      <div class="summary">
+        <section class="chart-panel">
+          <div class="head"><h2 data-text="chart">Cargo by month</h2><span data-text="unit">Tonnes</span></div>
+          <div id="chart" role="group" aria-label="Reporting month"></div>
+        </section>
+        <section class="focus">
+          <div class="head"><h2 id="period"></h2><span id="status" role="status"></span></div>
+          <dl>
+            <div><dt data-text="cargo">Cargo (t)</dt><dd id="tonnes"></dd></div>
+            <div><dt data-text="calls">Vessel calls</dt><dd id="calls"></dd></div>
+          </dl>
+          <div>
+            <button type="button" class="action" id="create" data-text="create">Generate CSV</button>
+            <a class="action" id="download" data-text="download" hidden>Download CSV</a>
+            <p class="hint" id="hint"></p>
+          </div>
+        </section>
+      </div>
+      <section class="history">
+        <div class="head"><h2 data-text="history">Report library</h2><button id="refresh" data-text="refresh">Refresh</button></div>
+        <table>
+          <thead><tr>
+            <th data-text="month" scope="col">Month</th>
+            <th data-text="calls" scope="col">Vessel calls</th>
+            <th data-text="cargo" scope="col">Cargo (t)</th>
+            <th data-text="status" scope="col">Status</th>
+            <th data-text="file" scope="col">CSV file</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </section>
+    </section>
+  </main>
+  <footer class="wrap"><strong>Goliat Harbor</strong><span data-text="footer">Sample application · Synthetic data</span></footer>
+</body>
+</html>

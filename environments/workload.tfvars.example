@@ -1,0 +1,38 @@
+# Copy to dev.auto.tfvars (or prod.auto.tfvars) and adjust to match your own application.
+# Configure common.source_dir = "apps/portal" and common.image_name = "orders"
+# in common.auto.tfvars. Re-plan the shared stack to refresh image_repository.
+# A first deployment uses bootstrap = true with image_tag omitted.
+# Activate only after pushing the image and configuring secrets in Doppler.
+bootstrap = false
+image_tag = "sha-0123456789ab"
+
+workload = {
+  # The static website is served at /. All API paths keep their prefix.
+  output_dir      = "build/public"
+  api_port        = 9000
+  api_prefix      = "/v1"
+  readiness_path  = "/v1/status/ready"
+  liveness_path   = "/v1/status/live"
+  monitoring_path = "/v1/status/ready"
+
+  # Toggle each process independently. All enabled containers use the same release.
+  worker_enabled       = true
+  worker_probe_enabled = true
+  worker_port          = 9100
+  worker_liveness_path = "/internal/alive"
+  migration_enabled    = true
+  job_enabled          = false
+
+  # Substitute commands supported by your source tree and image. Keep secrets in Doppler.
+  commands = {
+    web     = "npm ci && npm run export"
+    api     = "/app/orders serve"
+    worker  = "/app/orders consume"
+    migrate = "/app/orders migrate"
+    job     = "/app/orders warmup"
+  }
+}
+
+# External checks and notification emails remain opt-in.
+# uptime_enabled = true
+# alert_emails   = ["ops@example.com"]

@@ -1,0 +1,1 @@
+[Goliat Harbor](https://github.com/danieljsaldana/goliat-harbor) · [Daniel J. Saldaña](https://danieljsaldana.dev/) · [PolyForm Noncommercial 1.0.0](https://github.com/danieljsaldana/goliat-harbor/blob/main/LICENSE)

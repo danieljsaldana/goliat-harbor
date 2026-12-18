@@ -1,0 +1,10 @@
+output "bootstrap" { value = var.bootstrap }
+output "project_id" { value = module.network.project_id }
+output "vpc_id" { value = module.network.vpc_id }
+output "bucket_name" { value = module.storage.bucket_name }
+output "postgres_name" { value = module.storage.postgres_name }
+output "valkey_name" { value = module.storage.valkey_name }
+output "app_id" { value = module.workload.app_id }
+output "app_url" { value = module.workload.app_url }
+output "uptime_check_id" { value = module.monitoring.uptime_check_id }
+output "probe_paths" { value = module.workload.probe_paths }

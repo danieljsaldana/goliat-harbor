@@ -1,0 +1,28 @@
+{
+  "name": "@goliat-harbor/marea",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A bounded, asynchronous monthly traffic report demo for Goliat Harbor.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build:web": "node src/build.mjs",
+    "demo": "node src/main.mjs demo",
+    "start:api": "node src/main.mjs api",
+    "start:worker": "node src/main.mjs worker",
+    "migrate": "node src/main.mjs migrate",
+    "job": "node src/main.mjs job",
+    "test": "node --test test/*.test.mjs",
+    "test:stack": "node test/stack.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1193.0",
+    "ioredis": "6.2.0",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3"
+  }
+}

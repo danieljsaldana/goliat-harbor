@@ -1,0 +1,10 @@
+name: Bug report
+description: Reproduce a problem with synthetic data.
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction
+      description: Include version, commands, expected and actual results. Remove secrets and account identifiers.
+    validations:
+      required: true
