@@ -10,6 +10,8 @@
 | Synchronize wiki | Publica `docs/wiki` desde main. Al crear un repositorio nuevo, guarda la primera página y configura `SYNC_WIKI=true`. Edita las páginas gestionadas en el repositorio. |
 | Prepare draft release | Permite verificar `VERSION` y generar un borrador con código, web, Terraform y sumas de comprobación. |
 
-Dependabot revisa semanalmente npm, el proveedor, Docker, Compose y Actions. Revisa ambos archivos de bloqueo. Cuando actualices el proveedor, ejecuta `terraform providers lock` en cada stack para las plataformas admitidas y repite las pruebas. La fusión opcional exige `MERGE_DEPENDABOT=true`, la etiqueta `approved-update` antes de validar, una propuesta de Dependabot y los resultados de validación y seguridad del mismo commit.
+Dependabot revisa semanalmente npm, el proveedor, Docker, Compose y Actions. Revisa ambos archivos de bloqueo. Cuando actualices el proveedor, ejecuta `terraform providers lock` en cada stack para las plataformas admitidas y repite las pruebas.
+
+Las PR firmadas por Dependabot se fusionan automáticamente en `main` si solo incluyen parches o versiones menores y tanto Validate product como Security pasan en el mismo commit. Las versiones mayores, los cambios sin clasificar y las PR con commits adicionales requieren revisión manual. Para pausar las fusiones automáticas, asigna `false` a la variable de repositorio `DEPENDABOT_AUTO_MERGE`.
 
 El operador inicia los cambios en la nube. Las pull requests funcionan sin acceso a Doppler ni a DigitalOcean. Al crear tu plantilla adapta los enlaces, la autoría y las sondas y conserva los avisos de licencia.

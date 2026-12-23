@@ -10,6 +10,8 @@
 | Synchronize wiki | Publishes `docs/wiki` on main. In a new template create the first wiki page and enable `SYNC_WIKI=true`. Edit the managed pages in the repository. |
 | Prepare draft release | Manually verify `VERSION` and generate source, website and Terraform packages with checksums in a draft. |
 
-Dependabot checks npm, the provider, Docker, Compose and Actions weekly. Review changes in both lockfiles. When upgrading the provider, run `terraform providers lock` in each stack for supported platforms and rerun the tests. The optional merge workflow requires `MERGE_DEPENDABOT=true`, an `approved-update` label before validation, an eligible Dependabot PR and successful validation and security runs for the same commit.
+Dependabot checks npm, the provider, Docker, Compose and Actions weekly. Review changes in both lockfiles. When upgrading the provider, run `terraform providers lock` in each stack for supported platforms and rerun the tests.
+
+Signed Dependabot updates to `main` merge automatically when every change is a patch or minor update and both Validate product and Security pass on the same commit. Major updates, unclassified changes and PRs with extra commits require manual review. Set the repository variable `DEPENDABOT_AUTO_MERGE` to `false` to pause automatic merges.
 
 Cloud changes are initiated by the operator. Pull requests never need Doppler or DigitalOcean credentials. In a new template, update the repository links, author metadata and monitoring targets and keep copyright notices.
