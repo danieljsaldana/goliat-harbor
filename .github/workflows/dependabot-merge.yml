@@ -1,4 +1,4 @@
-name: Merge reviewed dependency updates
+name: Merge validated Dependabot updates
 on:
   workflow_run:
     workflows: [Validate product, Security]
@@ -10,7 +10,9 @@ concurrency:
 jobs:
   merge:
     if: >-
-      vars.MERGE_DEPENDABOT == 'true' &&
+      github.repository == 'danieljsaldana/goliat-harbor' &&
+      vars.DEPENDABOT_AUTO_MERGE != 'false' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
@@ -22,7 +24,7 @@ jobs:
       pull-requests: read
       actions: read
     steps:
-      - name: Require two passing workflows on the current reviewed revision
+      - name: Merge verified patches and minor updates after validation and security checks
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
@@ -30,12 +32,36 @@ jobs:
         run: |
           set -euo pipefail
           repo="repos/$GITHUB_REPOSITORY"
-          number=$(gh api --method GET "$repo/pulls" -f base=main -f state=open -f "head=$GITHUB_REPOSITORY_OWNER:$BRANCH" --jq '.[] | select(.user.login=="dependabot[bot]" and .draft==false) | .number')
-          [[ "$number" =~ ^[0-9]+$ ]] || exit 0
+          candidate=$(gh api --method GET "$repo/pulls" \
+            -f state=open -f base=main -f "head=${GITHUB_REPOSITORY_OWNER}:$BRANCH" \
+            --jq '.[] | select(.user.login == "dependabot[bot]" and .draft == false) | [.number, .head.repo.full_name, .head.sha] | @tsv')
+          read -r number source revision <<< "$candidate"
+          if [[ ! "$number" =~ ^[0-9]+$ || "$source" != "$GITHUB_REPOSITORY" || "$revision" != "$SHA" ]]; then
+            exit 0
+          fi
+
+          count=$(gh api "$repo/pulls/$number" --jq .commits)
+          if [[ "$count" != 1 ]]; then
+            exit 0
+          fi
+          # Fail closed for unsigned commits, mixed groups and major upgrades.
+          if ! gh api "$repo/commits/$SHA" | jq -e '
+            .author.login == "dependabot[bot]" and .commit.verification.verified and
+            (.commit.message | split("\n") |
+              map(select(startswith("- dependency-name: "))) as $names |
+              map(select(startswith("  update-type: "))) as $types |
+              ($names | length) > 0 and ($names | length) == ($types | length) and
+              all($types[]; . == "  update-type: version-update:semver-patch" or
+                            . == "  update-type: version-update:semver-minor"))
+          ' > /dev/null; then
+            echo "Manual review required for this dependency update."
+            exit 0
+          fi
+
           for workflow in ci.yml security.yml; do
             result=$(gh api --method GET "$repo/actions/workflows/$workflow/runs" -f event=pull_request -f "branch=$BRANCH" -f "head_sha=$SHA" -F per_page=1 --jq '.workflow_runs[0].conclusion')
             [[ "$result" == success ]] || exit 0
           done
-          metadata=$(gh pr view "$number" -R "$GITHUB_REPOSITORY" --json headRefOid,isCrossRepository,mergeStateStatus,reviewDecision,labels)
-          jq -e --arg sha "$SHA" '.headRefOid==$sha and .isCrossRepository==false and .mergeStateStatus=="CLEAN" and .reviewDecision!="CHANGES_REQUESTED" and any(.labels[]; .name=="approved-update")' <<<"$metadata" >/dev/null || exit 0
+          metadata=$(gh pr view "$number" -R "$GITHUB_REPOSITORY" --json headRefOid,isCrossRepository,mergeStateStatus,reviewDecision,baseRefName,isDraft)
+          jq -e --arg sha "$SHA" '.headRefOid==$sha and .isCrossRepository==false and .mergeStateStatus=="CLEAN" and .reviewDecision!="CHANGES_REQUESTED" and .baseRefName=="main" and .isDraft==false' <<<"$metadata" >/dev/null || exit 0
           gh api --method PUT "$repo/pulls/$number/merge" -f "sha=$SHA" -f merge_method=squash --jq '.merged' | grep -qx true
