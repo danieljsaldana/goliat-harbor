@@ -12,6 +12,6 @@
 
 Dependabot revisa semanalmente npm, el proveedor, Docker, Compose y Actions. Revisa ambos archivos de bloqueo. Cuando actualices el proveedor, ejecuta `terraform providers lock` en cada stack para las plataformas admitidas y repite las pruebas.
 
-Las PR firmadas por Dependabot se fusionan automáticamente en `main` si solo incluyen parches o versiones menores y tanto Validate product como Security pasan en el mismo commit. Las versiones mayores, los cambios sin clasificar y las PR con commits adicionales requieren revisión manual. Para pausar las fusiones automáticas, asigna `false` a la variable de repositorio `DEPENDABOT_AUTO_MERGE`.
+Las PR firmadas por Dependabot se fusionan automáticamente en `main` si solo incluyen parches o versiones menores y tanto Validate product como Security pasan en el mismo commit. Si falta `update-type`, una tarea de lectura compara las dos revisiones de `package-lock.json`. Las versiones mayores, los cambios ambiguos y las PR con commits adicionales requieren revisión manual. Usa `no-automerge` para bloquear una PR o asigna `false` a la variable de repositorio `DEPENDABOT_AUTO_MERGE` para pausar las fusiones automáticas.
 
 El operador inicia los cambios en la nube. Las pull requests funcionan sin acceso a Doppler ni a DigitalOcean. Al crear tu plantilla adapta los enlaces, la autoría y las sondas y conserva los avisos de licencia.
